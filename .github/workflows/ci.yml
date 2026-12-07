@@ -19,7 +19,17 @@ jobs:
           java-version: 17
       - uses: gradle/actions/setup-gradle@v4
       # Debug build, unit tests (Robolectric included), Android lint and detekt.
-      - run: ./gradlew assembleDebug testDebugUnitTest lintDebug detekt --stacktrace
+      - run: ./gradlew assembleDebug testDebugUnitTest lintDebug detekt --stacktrace 2>&1 | tee gradle.log
+        shell: bash
+      # The job log needs a GitHub sign-in; an annotation with the failure does not.
+      - if: failure()
+        shell: bash
+        run: |
+          summary=$(grep -E -A12 '^e: |FAILED|^\* What went wrong' gradle.log | head -80 || true)
+          summary=${summary//'%'/'%25'}
+          summary=${summary//$'\r'/}
+          summary=${summary//$'\n'/'%0A'}
+          echo "::error title=Gradle::${summary:-See the job log}"
       - uses: actions/upload-artifact@v4
         if: failure()
         with:
