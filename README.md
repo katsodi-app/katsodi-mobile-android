@@ -33,6 +33,9 @@
 
 ## Download
 
+> [!WARNING]
+> **Beta.** The Android app is in active development: every download is a beta test. Expect rough edges, and tell us what breaks in [Issues](https://github.com/katsodi-app/katsodi-mobile-android/issues) or on [Discord](https://discord.gg/hDpZq49wCU).
+
 Get the newest APK from **[Releases](https://github.com/katsodi-app/katsodi-mobile-android/releases/latest)**, or from the download button on [katsodi.watch/overview](https://katsodi.watch/overview).
 
 1. Download `Katsodi.apk` on your phone.
@@ -208,8 +211,8 @@ or set `KATSODI_KEYSTORE`, `KATSODI_KEYSTORE_PASSWORD`, `KATSODI_KEY_ALIAS` and 
 | --- | --- | --- |
 | Web | [katsodi-app/katsodi-web](https://github.com/katsodi-app/katsodi-web) | [katsodi.watch](https://katsodi.watch) |
 | Windows | [katsodi-app/katsodi-desktop](https://github.com/katsodi-app/katsodi-desktop) | [Katsodi-Setup.exe](https://github.com/katsodi-app/katsodi-desktop/releases/latest) |
-| Linux | [katsodi-app/katsodi-linux](https://github.com/katsodi-app/katsodi-linux) | [AppImage](https://github.com/katsodi-app/katsodi-linux/releases/latest) |
-| Android | this repository | [Katsodi.apk](https://github.com/katsodi-app/katsodi-mobile-android/releases/latest) |
+| Linux | [katsodi-app/katsodi-linux](https://github.com/katsodi-app/katsodi-linux) | [AppImage](https://github.com/katsodi-app/katsodi-linux/releases/latest) (beta) |
+| Android | this repository | [Katsodi.apk](https://github.com/katsodi-app/katsodi-mobile-android/releases/latest) (beta) |
 
 There is no iOS version yet.
 
