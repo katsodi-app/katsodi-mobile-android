@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- desktop/resources/icons/logo.svg on the 108 dp adaptive grid. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <group
+        android:translateX="22"
+        android:translateY="22">
+        <group
+            android:pivotX="32"
+            android:pivotY="32"
+            android:rotation="-8">
+            <path
+                android:fillColor="@color/katsodi_logo"
+                android:pathData="M21,4H43A17,17 0,0 1,60 21V43A17,17 0,0 1,43 60H21A17,17 0,0 1,4 43V21A17,17 0,0 1,21 4Z" />
+        </group>
+        <path
+            android:strokeColor="@color/katsodi_logo_ink"
+            android:strokeWidth="3"
+            android:strokeLineCap="round"
+            android:pathData="M16,28v8M24,22v20M32,16v32M40,26v12M48,22v20" />
+    </group>
+</vector>

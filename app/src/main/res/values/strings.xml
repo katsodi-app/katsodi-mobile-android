@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The product name only. Interface text comes from the website's exported
+     strings.json (assets/generated), never from Android resources. -->
+<resources>
+    <string name="app_name" translatable="false">Katsodi</string>
+</resources>

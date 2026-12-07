@@ -1,0 +1,536 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues></ManuallySuppressedIssues>
+  <CurrentIssues>
+    <ID>ComplexCondition:ApiClient.kt$ApiClient$result is ApiResult.Failed &amp;&amp; result.error.status == 401 &amp;&amp; token != null &amp;&amp; provider != null &amp;&amp; result.error.code in setOf("auth_required", "auth_malformed")</ID>
+    <ID>ComplexCondition:Cobrowse.kt$Cobrowse$fx &lt; 0 || fx &gt; 1 || fy &lt; 0 || fy &gt; 1</ID>
+    <ID>ComplexCondition:DeepLink.kt$DeepLink.Companion$url.scheme?.lowercase() != "katsodi" || url.rawUserInfo != null || url.rawQuery != null || url.rawFragment != null</ID>
+    <ID>ComplexCondition:DemoPresenter.kt$DemoPresenter$url == null || token == null || !url.startsWith("wss://") || token.length &gt; 8192</ID>
+    <ID>ComplexCondition:DemoViewer.kt$DemoViewer$url == null || token == null || !url.startsWith("wss://") || token.length &gt; 8192</ID>
+    <ID>ComplexCondition:RoomScreen.kt$!me &amp;&amp; member.role != MemberRole.Owner &amp;&amp; (myRole == MemberRole.Owner || (myRole == MemberRole.Moderator &amp;&amp; member.role == MemberRole.Member))</ID>
+    <ID>ComplexCondition:RoomScreen.kt$(fullscreen || inPip) &amp;&amp; video &amp;&amp; snapshot != null</ID>
+    <ID>ComplexCondition:Session.kt$Session$address.isEmpty() || address.length &gt; 320 || password.isEmpty() || password.length &gt; 128</ID>
+    <ID>ComplexCondition:Session.kt$Session.Companion$url.username.isNotEmpty() || url.password.isNotEmpty() || url.query != null || url.fragment != null</ID>
+    <ID>ComplexCondition:Text.kt$Text$(host == "ok.ru" || host == "www.ok.ru" || host == "m.ok.ru") &amp;&amp; ok.matches(path)</ID>
+    <ID>ComplexCondition:Text.kt$Text$(host == "soundcloud.com" || host == "www.soundcloud.com" || host == "m.soundcloud.com") &amp;&amp; soundcloudTrack.matches(path)</ID>
+    <ID>ComplexCondition:Text.kt$Text$host == "drive.google.com" &amp;&amp; (driveFile.matches(path) || ((path == "/open" || path == "/uc") &amp;&amp; queryValue(url, "id") != null))</ID>
+    <ID>ComplexCondition:Text.kt$Text$host in vkHosts &amp;&amp; (vkVideo.matches(path) || (path == "/video_ext.php" &amp;&amp; queryValue(url, "oid") != null &amp;&amp; queryValue(url, "id") != null &amp;&amp; queryValue(url, "hash") != null))</ID>
+    <ID>ComplexCondition:Text.kt$Text$twitchVideo.matches(path) || twitchClip.matches(path) || (channel != null &amp;&amp; channel.groupValues[1].lowercase() !in twitchReserved)</ID>
+    <ID>CyclomaticComplexMethod:Annotations.kt$Annotations$fun apply(marks: List&lt;Mark&gt;, signal: Signal, author: String, trusted: Boolean): List&lt;Mark&gt;</ID>
+    <ID>CyclomaticComplexMethod:Annotations.kt$Annotations$fun parse(json: JsonElement?): Signal?</ID>
+    <ID>CyclomaticComplexMethod:Annotations.kt$Annotations$private fun parseMark(json: JsonElement): Mark?</ID>
+    <ID>CyclomaticComplexMethod:DeepLink.kt$DeepLink.Companion$fun parse(text: String?): DeepLink?</ID>
+    <ID>CyclomaticComplexMethod:DemoPresenter.kt$DemoPresenter$fun start(roomId: String, consent: Intent, paused: Boolean)</ID>
+    <ID>CyclomaticComplexMethod:DemoViewer.kt$DemoViewer$private fun connect(asked: Long)</ID>
+    <ID>CyclomaticComplexMethod:DemoViewer.kt$DemoViewer$private fun onEvent(asked: Long, room: Room, event: RoomEvent)</ID>
+    <ID>CyclomaticComplexMethod:Images.kt$ImagePrep$suspend fun forUpload(context: Context, uri: Uri, maxBytes: Int, maxSide: Int = 2048): PreparedImage?</ID>
+    <ID>CyclomaticComplexMethod:Media.kt$Embeds$fun allowed(player: JsonObject?): String?</ID>
+    <ID>CyclomaticComplexMethod:PlayerHost.kt$PlayerHost$private fun handle(raw: String?)</ID>
+    <ID>CyclomaticComplexMethod:Records.kt$Records$fun parseRoom(json: JsonElement): RoomRecord?</ID>
+    <ID>CyclomaticComplexMethod:RoomSnapshot.kt$RoomSnapshot.Companion$fun parseMessage(element: JsonElement): Message?</ID>
+    <ID>CyclomaticComplexMethod:Session.kt$Session$fun signIn(email: String, password: String)</ID>
+    <ID>CyclomaticComplexMethod:Text.kt$Text$fun isAcceptableSource(input: String): Boolean</ID>
+    <ID>CyclomaticComplexMethod:Text.kt$Text$fun soundKey(value: String): String</ID>
+    <ID>CyclomaticComplexMethod:Text.kt$Text$fun syncSource(input: String): String?</ID>
+    <ID>CyclomaticComplexMethod:Timeline.kt$TimelineSync$fun onPlayer(state: PlayerState): List&lt;SyncAction&gt;</ID>
+    <ID>CyclomaticComplexMethod:TunePlayer.kt$TunePlayer$private fun watch()</ID>
+    <ID>CyclomaticComplexMethod:VoiceManager.kt$VoiceService$private fun show()</ID>
+    <ID>ExplicitItLambdaParameter:DrawOverlay.kt${ sum, it -&gt; sum + it.position }</ID>
+    <ID>ExplicitItLambdaParameter:DrawOverlay.kt${ sum, it -&gt; sum + it.positionChange() }</ID>
+    <ID>LongParameterList:RoomViewModel.kt$RoomViewModel$( savedState: SavedStateHandle, private val api: ApiClient, private val session: Session, private val preferences: Preferences, val images: PrivateImages, val playerHost: watch.katsodi.app.media.PlayerHost, private val sessions: RoomSessions, val voice: watch.katsodi.app.media.VoiceManager, val demoViewer: watch.katsodi.app.media.DemoViewer, val presenter: watch.katsodi.app.media.DemoPresenter, @ApplicationContext private val context: Context, )</ID>
+    <ID>LongParameterList:ShellViewModel.kt$ShellViewModel$( val bundled: BundledData, val session: Session, val preferences: Preferences, val library: Library, private val rooms: RoomsRepository, val people: PeopleRepository, val images: PrivateImages, val api: ApiClient, val tune: watch.katsodi.app.media.TunePlayer, val playerHost: watch.katsodi.app.media.PlayerHost, val sessions: watch.katsodi.app.ui.room.RoomSessions, )</ID>
+    <ID>LoopWithTooManyJumpStatements:DemoViewer.kt$DemoViewer$for</ID>
+    <ID>LoopWithTooManyJumpStatements:DrawOverlay.kt$while</ID>
+    <ID>LoopWithTooManyJumpStatements:Text.kt$Text$for</ID>
+    <ID>MagicNumber:Annotations.kt$Annotations$0xFF5EEAD4</ID>
+    <ID>MagicNumber:Annotations.kt$Annotations$0xFF7CC8FF</ID>
+    <ID>MagicNumber:Annotations.kt$Annotations$0xFFB69CFF</ID>
+    <ID>MagicNumber:Annotations.kt$Annotations$0xFFD4EF8B</ID>
+    <ID>MagicNumber:Annotations.kt$Annotations$0xFFFF8FC7</ID>
+    <ID>MagicNumber:Annotations.kt$Annotations$0xFFFFB86B</ID>
+    <ID>MagicNumber:Annotations.kt$Annotations$1000</ID>
+    <ID>MagicNumber:Annotations.kt$Annotations$31</ID>
+    <ID>MagicNumber:Annotations.kt$Annotations$36</ID>
+    <ID>MagicNumber:Annotations.kt$Annotations$40</ID>
+    <ID>MagicNumber:Annotations.kt$Annotations$50</ID>
+    <ID>MagicNumber:Annotations.kt$Annotations$64</ID>
+    <ID>MagicNumber:Annotations.kt$Annotations$80</ID>
+    <ID>MagicNumber:ApiClient.kt$ApiClient$1024</ID>
+    <ID>MagicNumber:ApiClient.kt$ApiClient$200</ID>
+    <ID>MagicNumber:ApiClient.kt$ApiClient$299</ID>
+    <ID>MagicNumber:ApiClient.kt$ApiClient$401</ID>
+    <ID>MagicNumber:ApiClient.kt$ApiClient$404</ID>
+    <ID>MagicNumber:ApiClient.kt$ApiClient$500</ID>
+    <ID>MagicNumber:ApiClient.kt$ApiClient$64</ID>
+    <ID>MagicNumber:ApiClient.kt$ApiClient$80</ID>
+    <ID>MagicNumber:ApiClient.kt$ApiClient.Companion$4</ID>
+    <ID>MagicNumber:ApiClient.kt$ApiClient.Companion$5</ID>
+    <ID>MagicNumber:ApiError.kt$ApiError.Companion$40</ID>
+    <ID>MagicNumber:ApiError.kt$ApiError.Companion$60</ID>
+    <ID>MagicNumber:ApiError.kt$ApiError.Companion$80</ID>
+    <ID>MagicNumber:ApiPath.kt$ApiPath.Companion$0x21</ID>
+    <ID>MagicNumber:ApiPath.kt$ApiPath.Companion$0x7f</ID>
+    <ID>MagicNumber:ApiPath.kt$ApiPath.Companion$512</ID>
+    <ID>MagicNumber:AuthTokens.kt$AuthTokens.Companion$1024</ID>
+    <ID>MagicNumber:AuthTokens.kt$AuthTokens.Companion$320</ID>
+    <ID>MagicNumber:AuthTokens.kt$AuthTokens.Companion$36</ID>
+    <ID>MagicNumber:AuthTokens.kt$AuthTokens.Companion$40</ID>
+    <ID>MagicNumber:AuthTokens.kt$AuthTokens.Companion$60</ID>
+    <ID>MagicNumber:AuthTokens.kt$AuthTokens.Companion$8192</ID>
+    <ID>MagicNumber:BundledData.kt$BundledData.Companion$0xFF000000L</ID>
+    <ID>MagicNumber:BundledData.kt$BundledData.Companion$16</ID>
+    <ID>MagicNumber:BundledData.kt$BundledData.Companion$6</ID>
+    <ID>MagicNumber:BundledData.kt$BundledData.Companion$8</ID>
+    <ID>MagicNumber:ChatLog.kt$ChatLog.Companion$5</ID>
+    <ID>MagicNumber:ChatLog.kt$ChatLog.Companion$60_000L</ID>
+    <ID>MagicNumber:ChatLog.kt$InviteToken$300</ID>
+    <ID>MagicNumber:ChatPanel.kt$0.36f</ID>
+    <ID>MagicNumber:ChatPanel.kt$0.55f</ID>
+    <ID>MagicNumber:ChatPanel.kt$0.72f</ID>
+    <ID>MagicNumber:ChatPanel.kt$0xFFFFFFFFL</ID>
+    <ID>MagicNumber:ChatPanel.kt$360</ID>
+    <ID>MagicNumber:Cobrowse.kt$Cobrowse$13</ID>
+    <ID>MagicNumber:Cobrowse.kt$Cobrowse$200</ID>
+    <ID>MagicNumber:Cobrowse.kt$Cobrowse$27</ID>
+    <ID>MagicNumber:Cobrowse.kt$Cobrowse$33</ID>
+    <ID>MagicNumber:Cobrowse.kt$Cobrowse$34</ID>
+    <ID>MagicNumber:Cobrowse.kt$Cobrowse$35</ID>
+    <ID>MagicNumber:Cobrowse.kt$Cobrowse$36</ID>
+    <ID>MagicNumber:Cobrowse.kt$Cobrowse$37</ID>
+    <ID>MagicNumber:Cobrowse.kt$Cobrowse$38</ID>
+    <ID>MagicNumber:Cobrowse.kt$Cobrowse$39</ID>
+    <ID>MagicNumber:Cobrowse.kt$Cobrowse$40</ID>
+    <ID>MagicNumber:Cobrowse.kt$Cobrowse$46</ID>
+    <ID>MagicNumber:Cobrowse.kt$Cobrowse$500</ID>
+    <ID>MagicNumber:Cobrowse.kt$Cobrowse$64</ID>
+    <ID>MagicNumber:Cobrowse.kt$Cobrowse$8</ID>
+    <ID>MagicNumber:Cobrowse.kt$Cobrowse$9</ID>
+    <ID>MagicNumber:Cobrowse.kt$Cobrowse.RateLimit$1000</ID>
+    <ID>MagicNumber:CreateRules.kt$CreateRules$3</ID>
+    <ID>MagicNumber:CreateRules.kt$CreateRules$500</ID>
+    <ID>MagicNumber:CreateRules.kt$CreateRules$80</ID>
+    <ID>MagicNumber:CreateRules.kt$PeopleRules$40</ID>
+    <ID>MagicNumber:DeepLink.kt$DeepLink.Companion$300</ID>
+    <ID>MagicNumber:DemoPresenter.kt$DemoPresenter$26</ID>
+    <ID>MagicNumber:DemoPresenter.kt$DemoPresenter$29</ID>
+    <ID>MagicNumber:DemoPresenter.kt$DemoPresenter$3</ID>
+    <ID>MagicNumber:DemoPresenter.kt$DemoPresenter$8192</ID>
+    <ID>MagicNumber:DemoViewer.kt$DemoViewer$1024</ID>
+    <ID>MagicNumber:DemoViewer.kt$DemoViewer$2_500</ID>
+    <ID>MagicNumber:DemoViewer.kt$DemoViewer$3_000</ID>
+    <ID>MagicNumber:DemoViewer.kt$DemoViewer$64</ID>
+    <ID>MagicNumber:DemoViewer.kt$DemoViewer$8192</ID>
+    <ID>MagicNumber:DemoViewer.kt$DemoViewer$8_000</ID>
+    <ID>MagicNumber:DrawOverlay.kt$0.1f</ID>
+    <ID>MagicNumber:DrawOverlay.kt$0.45f</ID>
+    <ID>MagicNumber:DrawOverlay.kt$0xFF11150E</ID>
+    <ID>MagicNumber:DrawOverlay.kt$1.5f</ID>
+    <ID>MagicNumber:DrawOverlay.kt$4</ID>
+    <ID>MagicNumber:ExternalLinks.kt$Links$0x20</ID>
+    <ID>MagicNumber:ExternalLinks.kt$Links$0x7f</ID>
+    <ID>MagicNumber:ExternalLinks.kt$Links$2048</ID>
+    <ID>MagicNumber:ImageRules.kt$ImageRules$0x0A</ID>
+    <ID>MagicNumber:ImageRules.kt$ImageRules$0x1A</ID>
+    <ID>MagicNumber:ImageRules.kt$ImageRules$0x47</ID>
+    <ID>MagicNumber:ImageRules.kt$ImageRules$0x4E</ID>
+    <ID>MagicNumber:ImageRules.kt$ImageRules$0x50</ID>
+    <ID>MagicNumber:ImageRules.kt$ImageRules$12</ID>
+    <ID>MagicNumber:ImageRules.kt$ImageRules$3</ID>
+    <ID>MagicNumber:ImageRules.kt$ImageRules$4</ID>
+    <ID>MagicNumber:ImageRules.kt$ImageRules$8</ID>
+    <ID>MagicNumber:Images.kt$ImagePrep$1024</ID>
+    <ID>MagicNumber:Images.kt$ImagePrep$12</ID>
+    <ID>MagicNumber:Images.kt$ImagePrep$32</ID>
+    <ID>MagicNumber:Images.kt$ImagePrep$40</ID>
+    <ID>MagicNumber:Images.kt$ImagePrep$64</ID>
+    <ID>MagicNumber:Images.kt$ImagePrep$88</ID>
+    <ID>MagicNumber:Images.kt$PrivateImages$1600</ID>
+    <ID>MagicNumber:Images.kt$PrivateImages$256</ID>
+    <ID>MagicNumber:Images.kt$PrivateImages$404</ID>
+    <ID>MagicNumber:Images.kt$PrivateImages.&lt;no name provided&gt;$1024</ID>
+    <ID>MagicNumber:Images.kt$PrivateImages.&lt;no name provided&gt;$4</ID>
+    <ID>MagicNumber:Images.kt$PrivateImages.&lt;no name provided&gt;$48</ID>
+    <ID>MagicNumber:Images.kt$PrivateImages.Companion$4</ID>
+    <ID>MagicNumber:KatsodiTheme.kt$Motion$140</ID>
+    <ID>MagicNumber:KatsodiTheme.kt$Motion$240</ID>
+    <ID>MagicNumber:KatsodiTheme.kt$Motion$460</ID>
+    <ID>MagicNumber:Lyrics.kt$Lyrics.Companion$2000</ID>
+    <ID>MagicNumber:Lyrics.kt$Lyrics.Companion$20_000</ID>
+    <ID>MagicNumber:Lyrics.kt$Lyrics.Companion$500</ID>
+    <ID>MagicNumber:Lyrics.kt$MusicRoomRules$60</ID>
+    <ID>MagicNumber:MainActivity.kt$MainActivity$16</ID>
+    <ID>MagicNumber:MainActivity.kt$MainActivity$31</ID>
+    <ID>MagicNumber:MainActivity.kt$MainActivity$4096</ID>
+    <ID>MagicNumber:MainActivity.kt$MainActivity$9</ID>
+    <ID>MagicNumber:MainActivity.kt$MainActivity.Companion$29</ID>
+    <ID>MagicNumber:Media.kt$Embeds$20</ID>
+    <ID>MagicNumber:Media.kt$Embeds$2048</ID>
+    <ID>MagicNumber:Media.kt$MediaDetails.Companion$1000</ID>
+    <ID>MagicNumber:Media.kt$MediaDetails.Companion$120</ID>
+    <ID>MagicNumber:Media.kt$MediaDetails.Companion$200</ID>
+    <ID>MagicNumber:Media.kt$MediaDetails.Companion$2000</ID>
+    <ID>MagicNumber:Media.kt$MediaDetails.Companion$2048</ID>
+    <ID>MagicNumber:Media.kt$MediaDetails.Companion$60</ID>
+    <ID>MagicNumber:Music.kt$MusicLibrary$160</ID>
+    <ID>MagicNumber:Music.kt$MusicLibrary$172_800</ID>
+    <ID>MagicNumber:Music.kt$MusicLibrary$20</ID>
+    <ID>MagicNumber:Music.kt$MusicLibrary$200</ID>
+    <ID>MagicNumber:Music.kt$MusicLibrary$2048</ID>
+    <ID>MagicNumber:Music.kt$MusicLibrary$30</ID>
+    <ID>MagicNumber:Music.kt$MusicLibrary$40</ID>
+    <ID>MagicNumber:Music.kt$MusicLibrary$400</ID>
+    <ID>MagicNumber:Music.kt$MusicLibrary$6</ID>
+    <ID>MagicNumber:Music.kt$MusicLibrary$8</ID>
+    <ID>MagicNumber:Music.kt$MusicLibrary$80</ID>
+    <ID>MagicNumber:Music.kt$TuneQueue$4</ID>
+    <ID>MagicNumber:PeopleRepository.kt$Parsers$10</ID>
+    <ID>MagicNumber:PeopleRepository.kt$Parsers$120</ID>
+    <ID>MagicNumber:PeopleRepository.kt$Parsers$172_800</ID>
+    <ID>MagicNumber:PeopleRepository.kt$Parsers$200</ID>
+    <ID>MagicNumber:PeopleRepository.kt$Parsers$2000</ID>
+    <ID>MagicNumber:PeopleRepository.kt$Parsers$2048</ID>
+    <ID>MagicNumber:PeopleRepository.kt$Parsers$36</ID>
+    <ID>MagicNumber:PeopleRepository.kt$Parsers$40</ID>
+    <ID>MagicNumber:PeopleRepository.kt$Parsers$400</ID>
+    <ID>MagicNumber:PeopleRepository.kt$Parsers$500</ID>
+    <ID>MagicNumber:PeopleRepository.kt$Parsers$60</ID>
+    <ID>MagicNumber:PeopleRepository.kt$Parsers$80</ID>
+    <ID>MagicNumber:PeopleRepository.kt$PeopleRepository$20</ID>
+    <ID>MagicNumber:PeopleRepository.kt$PeopleRepository$200</ID>
+    <ID>MagicNumber:PlayerHost.kt$PlayerHost$100</ID>
+    <ID>MagicNumber:PlayerHost.kt$PlayerHost$172_800.0</ID>
+    <ID>MagicNumber:PlayerHost.kt$PlayerHost$20</ID>
+    <ID>MagicNumber:PlayerHost.kt$PlayerHost$40</ID>
+    <ID>MagicNumber:Records.kt$Records$10</ID>
+    <ID>MagicNumber:Records.kt$Records$200</ID>
+    <ID>MagicNumber:Records.kt$Records$2000</ID>
+    <ID>MagicNumber:Records.kt$Records$36</ID>
+    <ID>MagicNumber:Records.kt$Records$40</ID>
+    <ID>MagicNumber:Records.kt$Records$4096</ID>
+    <ID>MagicNumber:Records.kt$Records$80</ID>
+    <ID>MagicNumber:RoomCard.kt$24</ID>
+    <ID>MagicNumber:RoomCard.kt$30</ID>
+    <ID>MagicNumber:RoomCard.kt$365</ID>
+    <ID>MagicNumber:RoomCard.kt$60</ID>
+    <ID>MagicNumber:RoomPlayback.kt$RoomPlayback$0.5</ID>
+    <ID>MagicNumber:RoomPlayback.kt$RoomPlayback$1000</ID>
+    <ID>MagicNumber:RoomPlayback.kt$RoomPlayback$172_800.0</ID>
+    <ID>MagicNumber:RoomSessions.kt$RoomSession$10_000</ID>
+    <ID>MagicNumber:RoomSessions.kt$RoomSession$30_000</ID>
+    <ID>MagicNumber:RoomSessions.kt$RoomSession$3_000</ID>
+    <ID>MagicNumber:RoomSessions.kt$RoomSession$6_000</ID>
+    <ID>MagicNumber:RoomSnapshot.kt$RoomSnapshot.Companion$10</ID>
+    <ID>MagicNumber:RoomSnapshot.kt$RoomSnapshot.Companion$12</ID>
+    <ID>MagicNumber:RoomSnapshot.kt$RoomSnapshot.Companion$120</ID>
+    <ID>MagicNumber:RoomSnapshot.kt$RoomSnapshot.Companion$20</ID>
+    <ID>MagicNumber:RoomSnapshot.kt$RoomSnapshot.Companion$200</ID>
+    <ID>MagicNumber:RoomSnapshot.kt$RoomSnapshot.Companion$2048</ID>
+    <ID>MagicNumber:RoomSnapshot.kt$RoomSnapshot.Companion$300</ID>
+    <ID>MagicNumber:RoomSnapshot.kt$RoomSnapshot.Companion$36</ID>
+    <ID>MagicNumber:RoomSnapshot.kt$RoomSnapshot.Companion$40</ID>
+    <ID>MagicNumber:RoomSnapshot.kt$RoomSnapshot.Companion$4000</ID>
+    <ID>MagicNumber:RoomSnapshot.kt$RoomSnapshot.Companion$500</ID>
+    <ID>MagicNumber:RoomSnapshot.kt$RoomSnapshot.Companion$60</ID>
+    <ID>MagicNumber:RoomSnapshot.kt$RoomSnapshot.Companion$600</ID>
+    <ID>MagicNumber:RoomSnapshot.kt$RoomSnapshot.Companion$8192</ID>
+    <ID>MagicNumber:RoomViewModel.kt$RoomViewModel$120</ID>
+    <ID>MagicNumber:RoomViewModel.kt$RoomViewModel$200</ID>
+    <ID>MagicNumber:RoomViewModel.kt$RoomViewModel$299</ID>
+    <ID>MagicNumber:RoomViewModel.kt$RoomViewModel$3_000</ID>
+    <ID>MagicNumber:RoomViewModel.kt$RoomViewModel$40</ID>
+    <ID>MagicNumber:RoomViewModel.kt$RoomViewModel$403</ID>
+    <ID>MagicNumber:RoomViewModel.kt$RoomViewModel$6_000</ID>
+    <ID>MagicNumber:ScreenShare.kt$ScreenShare$1080</ID>
+    <ID>MagicNumber:ScreenShare.kt$ScreenShare$15</ID>
+    <ID>MagicNumber:ScreenShare.kt$ScreenShare$1_500_000</ID>
+    <ID>MagicNumber:ScreenShare.kt$ScreenShare$2_500_000</ID>
+    <ID>MagicNumber:ScreenShare.kt$ScreenShare$4</ID>
+    <ID>MagicNumber:ScreenShare.kt$ScreenShare$4_000_000</ID>
+    <ID>MagicNumber:SearchScreen.kt$3600</ID>
+    <ID>MagicNumber:SearchScreen.kt$60</ID>
+    <ID>MagicNumber:ServerClock.kt$ServerClock$5</ID>
+    <ID>MagicNumber:Session.kt$Session$10</ID>
+    <ID>MagicNumber:Session.kt$Session$1000</ID>
+    <ID>MagicNumber:Session.kt$Session$1000L</ID>
+    <ID>MagicNumber:Session.kt$Session$120</ID>
+    <ID>MagicNumber:Session.kt$Session$128</ID>
+    <ID>MagicNumber:Session.kt$Session$200</ID>
+    <ID>MagicNumber:Session.kt$Session$24</ID>
+    <ID>MagicNumber:Session.kt$Session$30</ID>
+    <ID>MagicNumber:Session.kt$Session$30_000</ID>
+    <ID>MagicNumber:Session.kt$Session$320</ID>
+    <ID>MagicNumber:Session.kt$Session$40</ID>
+    <ID>MagicNumber:Session.kt$Session$400</ID>
+    <ID>MagicNumber:Session.kt$Session$60</ID>
+    <ID>MagicNumber:Session.kt$Session$60_000</ID>
+    <ID>MagicNumber:ShellViewModel.kt$ShellViewModel$200</ID>
+    <ID>MagicNumber:ShellViewModel.kt$ShellViewModel$2048</ID>
+    <ID>MagicNumber:ShellViewModel.kt$ShellViewModel$400</ID>
+    <ID>MagicNumber:ShellViewModel.kt$ShellViewModel$499</ID>
+    <ID>MagicNumber:ShellViewModel.kt$ShellViewModel$5_000</ID>
+    <ID>MagicNumber:Text.kt$Text$0x20</ID>
+    <ID>MagicNumber:Text.kt$Text$0x7f</ID>
+    <ID>MagicNumber:Text.kt$Text$2000</ID>
+    <ID>MagicNumber:Text.kt$Text$2048</ID>
+    <ID>MagicNumber:Text.kt$Text$3</ID>
+    <ID>MagicNumber:Text.kt$Text$443</ID>
+    <ID>MagicNumber:Timeline.kt$Playback.Companion$10</ID>
+    <ID>MagicNumber:Timeline.kt$Playback.Companion$1000.0</ID>
+    <ID>MagicNumber:Timeline.kt$Playback.Companion$40</ID>
+    <ID>MagicNumber:Timeline.kt$Playback.Companion$4096</ID>
+    <ID>MagicNumber:Timeline.kt$TimelineSync$0.05</ID>
+    <ID>MagicNumber:Timeline.kt$TimelineSync$1000.0</ID>
+    <ID>MagicNumber:TokenMath.kt$TokenMath$0.03928</ID>
+    <ID>MagicNumber:TokenMath.kt$TokenMath$0.05</ID>
+    <ID>MagicNumber:TokenMath.kt$TokenMath$0.055</ID>
+    <ID>MagicNumber:TokenMath.kt$TokenMath$0.06</ID>
+    <ID>MagicNumber:TokenMath.kt$TokenMath$0.07</ID>
+    <ID>MagicNumber:TokenMath.kt$TokenMath$0.0722</ID>
+    <ID>MagicNumber:TokenMath.kt$TokenMath$0.14</ID>
+    <ID>MagicNumber:TokenMath.kt$TokenMath$0.2126</ID>
+    <ID>MagicNumber:TokenMath.kt$TokenMath$0.25</ID>
+    <ID>MagicNumber:TokenMath.kt$TokenMath$0.3</ID>
+    <ID>MagicNumber:TokenMath.kt$TokenMath$0.35</ID>
+    <ID>MagicNumber:TokenMath.kt$TokenMath$0.38</ID>
+    <ID>MagicNumber:TokenMath.kt$TokenMath$0.55</ID>
+    <ID>MagicNumber:TokenMath.kt$TokenMath$0.6</ID>
+    <ID>MagicNumber:TokenMath.kt$TokenMath$0.7</ID>
+    <ID>MagicNumber:TokenMath.kt$TokenMath$0.7152</ID>
+    <ID>MagicNumber:TokenMath.kt$TokenMath$0.74</ID>
+    <ID>MagicNumber:TokenMath.kt$TokenMath$0.78</ID>
+    <ID>MagicNumber:TokenMath.kt$TokenMath$0.8</ID>
+    <ID>MagicNumber:TokenMath.kt$TokenMath$0.86</ID>
+    <ID>MagicNumber:TokenMath.kt$TokenMath$0.9</ID>
+    <ID>MagicNumber:TokenMath.kt$TokenMath$0.902</ID>
+    <ID>MagicNumber:TokenMath.kt$TokenMath$0.918</ID>
+    <ID>MagicNumber:TokenMath.kt$TokenMath$0.933</ID>
+    <ID>MagicNumber:TokenMath.kt$TokenMath$0xFF</ID>
+    <ID>MagicNumber:TokenMath.kt$TokenMath$0xFFE5484D</ID>
+    <ID>MagicNumber:TokenMath.kt$TokenMath$0xFFFF5464</ID>
+    <ID>MagicNumber:TokenMath.kt$TokenMath$1.055</ID>
+    <ID>MagicNumber:TokenMath.kt$TokenMath$1.22</ID>
+    <ID>MagicNumber:TokenMath.kt$TokenMath$1.45</ID>
+    <ID>MagicNumber:TokenMath.kt$TokenMath$12.92</ID>
+    <ID>MagicNumber:TokenMath.kt$TokenMath$16</ID>
+    <ID>MagicNumber:TokenMath.kt$TokenMath$2.4</ID>
+    <ID>MagicNumber:TokenMath.kt$TokenMath$24</ID>
+    <ID>MagicNumber:TokenMath.kt$TokenMath$255</ID>
+    <ID>MagicNumber:TokenMath.kt$TokenMath$255.0</ID>
+    <ID>MagicNumber:TokenMath.kt$TokenMath$3</ID>
+    <ID>MagicNumber:TokenMath.kt$TokenMath$4</ID>
+    <ID>MagicNumber:TokenMath.kt$TokenMath$5</ID>
+    <ID>MagicNumber:TokenMath.kt$TokenMath$6.0</ID>
+    <ID>MagicNumber:TokenMath.kt$TokenMath$60</ID>
+    <ID>MagicNumber:TokenMath.kt$TokenMath$8</ID>
+    <ID>MagicNumber:TokenStore.kt$KeystoreTokenStore$1024</ID>
+    <ID>MagicNumber:TokenStore.kt$KeystoreTokenStore$12</ID>
+    <ID>MagicNumber:TokenStore.kt$KeystoreTokenStore$128</ID>
+    <ID>MagicNumber:TokenStore.kt$KeystoreTokenStore$16</ID>
+    <ID>MagicNumber:TokenStore.kt$KeystoreTokenStore$256</ID>
+    <ID>MagicNumber:TokenStore.kt$KeystoreTokenStore$28</ID>
+    <ID>MagicNumber:TokenStore.kt$KeystoreTokenStore$4096</ID>
+    <ID>MagicNumber:TunePlayer.kt$TunePlayer$0.05</ID>
+    <ID>MagicNumber:TunePlayer.kt$TunePlayer$50</ID>
+    <ID>MagicNumber:TuneService.kt$TuneSessionPlayer$1000</ID>
+    <ID>MagicNumber:TuneService.kt$TuneSessionPlayer$1000.0</ID>
+    <ID>MagicNumber:TuneService.kt$TuneSessionPlayer$1_000_000</ID>
+    <ID>MagicNumber:TuneService.kt$TuneSessionPlayer$20</ID>
+    <ID>MagicNumber:Type.kt$KatsodiFonts$29</ID>
+    <ID>MagicNumber:VoiceCall.kt$VoiceCall$8192</ID>
+    <ID>MagicNumber:VoiceManager.kt$VoiceManager$401</ID>
+    <ID>MagicNumber:VoiceManager.kt$VoiceManager$403</ID>
+    <ID>MagicNumber:VoiceManager.kt$VoiceManager$404</ID>
+    <ID>MagicNumber:VoiceManager.kt$VoiceService$26</ID>
+    <ID>MagicNumber:VoiceManager.kt$VoiceService$29</ID>
+    <ID>MagicNumber:VoiceManager.kt$VoiceService$30</ID>
+    <ID>MatchingDeclarationName:ExternalLinks.kt$Links</ID>
+    <ID>MatchingDeclarationName:Icons.kt$KIcons</ID>
+    <ID>MatchingDeclarationName:Navigation.kt$Routes</ID>
+    <ID>MatchingDeclarationName:Type.kt$KatsodiFonts</ID>
+    <ID>MaxLineLength:Annotations.kt$Annotations$"stamp" -&gt; Signal.Stamp(obj.id() ?: return null, obj.str("stamp")?.takeIf { it in STAMPS } ?: return null, obj.unit("x") ?: return null, obj.unit("y") ?: return null)</ID>
+    <ID>MaxLineLength:Annotations.kt$Annotations$is Mark.Stamp -&gt; buildJsonObject { put("kind", "stamp"); put("id", mark.id); put("author", mark.author); put("stamp", mark.stamp); put("x", mark.x); put("y", mark.y) }</ID>
+    <ID>MaxLineLength:Annotations.kt$Annotations$is Mark.Text -&gt; buildJsonObject { put("kind", "text"); put("id", mark.id); put("author", mark.author); put("text", mark.text); put("x", mark.x); put("y", mark.y) }</ID>
+    <ID>MaxLineLength:ChatPanel.kt$Box</ID>
+    <ID>MaxLineLength:CreateRoomScreen.kt$KButton(s[if (working) "createWorking" else "createSubmit"], ::createShared, kind = ButtonKind.Accent, large = true, enabled = !working, icon = "plus")</ID>
+    <ID>MaxLineLength:CreateRoomScreen.kt$Text(fandom.name, color = if (chosen) c.text else c.muted, style = MaterialTheme.typography.labelSmall, maxLines = 2, overflow = TextOverflow.Ellipsis)</ID>
+    <ID>MaxLineLength:DemoPresenter.kt$DemoPresenter$LocalAudioTrackOptions(noiseSuppression = false, echoCancellation = false, autoGainControl = false, highPassFilter = false, typingNoiseDetection = false)</ID>
+    <ID>MaxLineLength:DrawOverlay.kt$listOf("Enter" to "↵", "Backspace" to "⌫", "Tab" to "⇥", "Escape" to "Esc", "ArrowLeft" to "←", "ArrowUp" to "↑", "ArrowDown" to "↓", "ArrowRight" to "→")</ID>
+    <ID>MaxLineLength:FriendsScreen.kt$DropdownMenuItem(text = { Text(s["friendsBlock"], color = c.danger) }, onClick = { menu = false; act { vm.people.person(p.id, "block") } })</ID>
+    <ID>MaxLineLength:LibraryScreen.kt$watch.katsodi.app.ui.components.KButton(s["draftPublish"], { onDraft(draft.id) }, kind = watch.katsodi.app.ui.components.ButtonKind.Quiet)</ID>
+    <ID>MaxLineLength:MediaRulesTest.kt$MediaRulesTest$assertEquals(PlayPlan("embed", "https://w.soundcloud.com/player/?u", false), Embeds.plan("https://example.com/page", "https://w.soundcloud.com/player/?u"))</ID>
+    <ID>MaxLineLength:MediaRulesTest.kt$MediaRulesTest$assertEquals(PlayPlan("vk", "https://vk.com/video_ext.php?oid=-1&amp;id=2&amp;hash=h", true), Embeds.plan(vk, "https://vk.com/video_ext.php?oid=-1&amp;id=2&amp;hash=h"))</ID>
+    <ID>MaxLineLength:MediaRulesTest.kt$MediaRulesTest$val room = """{"id":"00000000-0000-0000-0000-000000000001","owner_id":"00000000-0000-0000-0000-000000000002","name":"Mix","description":"","format":"music","visibility":"public","url":"https://soundcloud.com/a/b","art":"wave","fandom_id":null,"created_at":"2026-11-30T09:00:00Z","closed_at":null}"""</ID>
+    <ID>MaxLineLength:MusicRoom.kt$Column</ID>
+    <ID>MaxLineLength:MusicRoom.kt$ModalBottomSheet</ID>
+    <ID>MaxLineLength:MusicRoom.kt$Text(d?.title ?: TextRules.parse(item.url)?.host.orEmpty(), color = c.text, style = MaterialTheme.typography.titleSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)</ID>
+    <ID>MaxLineLength:MusicRoom.kt$Text(details?.title ?: s["musicRoomNothing"], color = c.text, style = MaterialTheme.typography.headlineSmall, maxLines = 2, overflow = TextOverflow.Ellipsis)</ID>
+    <ID>MaxLineLength:MusicRoom.kt$else</ID>
+    <ID>MaxLineLength:MusicRoom.kt$if (TextRules.syncSource(snapshot.room.url) == "spotify") Text(s["musicRoomSpotifyNote"], color = c.faint, style = MaterialTheme.typography.bodySmall)</ID>
+    <ID>MaxLineLength:MusicRoom.kt$val length = if (h &gt; 0) s.format("musicRoomHours", "h" to h.toString(), "m" to m.toString()) else s.format("musicRoomMinutes", "m" to m.toString())</ID>
+    <ID>MaxLineLength:MusicScreen.kt$Cover(item.tracks.firstOrNull()?.cover, Modifier.size(140.dp).border(if (chosen) 3.dp else 0.dp, if (chosen) c.focusRing else c.background, Shapes.card))</ID>
+    <ID>MaxLineLength:PhosphorData.kt$PhosphorData$"app" to "M216,40H40A16,16,0,0,0,24,56V200a16,16,0,0,0,16,16H216a16,16,0,0,0,16-16V56A16,16,0,0,0,216,40ZM68,96A12,12,0,1,1,80,84,12,12,0,0,1,68,96Zm40,0a12,12,0,1,1,12-12A12,12,0,0,1,108,96Z"</ID>
+    <ID>MaxLineLength:PhosphorData.kt$PhosphorData$"app" to "M216,40H40A16,16,0,0,0,24,56V200a16,16,0,0,0,16,16H216a16,16,0,0,0,16-16V56A16,16,0,0,0,216,40Zm0,160H40V56H216V200ZM80,84A12,12,0,1,1,68,72,12,12,0,0,1,80,84Zm40,0a12,12,0,1,1-12-12A12,12,0,0,1,120,84Z"</ID>
+    <ID>MaxLineLength:PhosphorData.kt$PhosphorData$"arrow" to "M200,64V168a8,8,0,0,1-13.66,5.66L140,127.31,69.66,197.66a8,8,0,0,1-11.32-11.32L128.69,116,82.34,69.66A8,8,0,0,1,88,56H192A8,8,0,0,1,200,64Z"</ID>
+    <ID>MaxLineLength:PhosphorData.kt$PhosphorData$"bookmark" to "M184,32H72A16,16,0,0,0,56,48V224a8,8,0,0,0,12.24,6.78L128,193.43l59.77,37.35A8,8,0,0,0,200,224V48A16,16,0,0,0,184,32Zm0,177.57-51.77-32.35a8,8,0,0,0-8.48,0L72,209.57V48H184Z"</ID>
+    <ID>MaxLineLength:PhosphorData.kt$PhosphorData$"callOff" to "M146.34,98.34,164.69,80,146.34,61.66a8,8,0,0,1,11.32-11.32L176,68.69l18.34-18.35a8,8,0,0,1,11.32,11.32L187.32,80l18.34,18.34a8,8,0,0,1-11.32,11.32L176,91.31l-18.34,18.35a8,8,0,0,1-11.32-11.32Zm68,68.12-47.11-21.11-.13-.06a16,16,0,0,0-15.17,1.4,8.12,8.12,0,0,0-.75.56L126.87,168c-15.42-7.49-31.34-23.29-38.83-38.51l20.78-24.71c.2-.25.39-.5.57-.77a16,16,0,0,0,1.32-15.06l0-.12L89.54,41.64a16,16,0,0,0-16.62-9.52A56.26,56.26,0,0,0,24,88c0,79.4,64.6,144,144,144a56.26,56.26,0,0,0,55.88-48.92A16,16,0,0,0,214.37,166.46Z"</ID>
+    <ID>MaxLineLength:PhosphorData.kt$PhosphorData$"callOff" to "M146.34,98.34,164.69,80,146.34,61.66a8,8,0,0,1,11.32-11.32L176,68.69l18.34-18.35a8,8,0,0,1,11.32,11.32L187.32,80l18.34,18.34a8,8,0,0,1-11.32,11.32L176,91.31l-18.34,18.35a8,8,0,0,1-11.32-11.32Zm77.54,84.74A56.26,56.26,0,0,1,168,232C88.6,232,24,167.4,24,88A56.26,56.26,0,0,1,72.92,32.12a16,16,0,0,1,16.62,9.52l21.12,47.15,0,.12A16,16,0,0,1,109.39,104c-.18.27-.37.52-.57.77L88,129.45c7.49,15.22,23.41,31,38.83,38.51l24.34-20.71a8.12,8.12,0,0,1,.75-.56,16,16,0,0,1,15.17-1.4l.13.06,47.11,21.11A16,16,0,0,1,223.88,183.08Zm-15.88-2s-.07,0-.11,0h0l-47-21.05-24.35,20.71a8.44,8.44,0,0,1-.74.56,16,16,0,0,1-15.75,1.14c-18.73-9.05-37.4-27.58-46.46-46.11a16,16,0,0,1,1-15.7,6.13,6.13,0,0,1,.57-.77L96,95.15l-21-47a.61.61,0,0,1,0-.12A40.2,40.2,0,0,0,40,88,128.14,128.14,0,0,0,168,216,40.21,40.21,0,0,0,208,181.07Z"</ID>
+    <ID>MaxLineLength:PhosphorData.kt$PhosphorData$"chat" to "M128,24A104,104,0,0,0,36.18,176.88L24.83,210.93a16,16,0,0,0,20.24,20.24l34.05-11.35A104,104,0,1,0,128,24Zm0,192a87.87,87.87,0,0,1-44.06-11.81,8,8,0,0,0-6.54-.67L40,216,52.47,178.6a8,8,0,0,0-.66-6.54A88,88,0,1,1,128,216Z"</ID>
+    <ID>MaxLineLength:PhosphorData.kt$PhosphorData$"check" to "M216,40H40A16,16,0,0,0,24,56V200a16,16,0,0,0,16,16H216a16,16,0,0,0,16-16V56A16,16,0,0,0,216,40ZM205.66,85.66l-96,96a8,8,0,0,1-11.32,0l-40-40a8,8,0,0,1,11.32-11.32L104,164.69l90.34-90.35a8,8,0,0,1,11.32,11.32Z"</ID>
+    <ID>MaxLineLength:PhosphorData.kt$PhosphorData$"clock" to "M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm0,192a88,88,0,1,1,88-88A88.1,88.1,0,0,1,128,216Zm64-88a8,8,0,0,1-8,8H128a8,8,0,0,1-8-8V72a8,8,0,0,1,16,0v48h48A8,8,0,0,1,192,128Z"</ID>
+    <ID>MaxLineLength:PhosphorData.kt$PhosphorData$"close" to "M205.66,194.34a8,8,0,0,1-11.32,11.32L128,139.31,61.66,205.66a8,8,0,0,1-11.32-11.32L116.69,128,50.34,61.66A8,8,0,0,1,61.66,50.34L128,116.69l66.34-66.35a8,8,0,0,1,11.32,11.32L139.31,128Z"</ID>
+    <ID>MaxLineLength:PhosphorData.kt$PhosphorData$"close" to "M208,32H48A16,16,0,0,0,32,48V208a16,16,0,0,0,16,16H208a16,16,0,0,0,16-16V48A16,16,0,0,0,208,32ZM181.66,170.34a8,8,0,0,1-11.32,11.32L128,139.31,85.66,181.66a8,8,0,0,1-11.32-11.32L116.69,128,74.34,85.66A8,8,0,0,1,85.66,74.34L128,116.69l42.34-42.35a8,8,0,0,1,11.32,11.32L139.31,128Z"</ID>
+    <ID>MaxLineLength:PhosphorData.kt$PhosphorData$"collapse" to "M144,104V64a8,8,0,0,1,13.66-5.66L172,72.69l30.34-30.35a8,8,0,0,1,11.32,11.32L183.31,84l14.35,14.34A8,8,0,0,1,192,112H152A8,8,0,0,1,144,104Zm-40,40H64a8,8,0,0,0-5.66,13.66L72.69,172,42.34,202.34a8,8,0,0,0,11.32,11.32L84,183.31l14.34,14.35A8,8,0,0,0,112,192V152A8,8,0,0,0,104,144Zm3.06-87.39a8,8,0,0,0-8.72,1.73L84,72.69,53.66,42.34A8,8,0,0,0,42.34,53.66L72.69,84,58.34,98.34A8,8,0,0,0,64,112h40a8,8,0,0,0,8-8V64A8,8,0,0,0,107.06,56.61ZM183.31,172l14.35-14.34A8,8,0,0,0,192,144H152a8,8,0,0,0-8,8v40a8,8,0,0,0,13.66,5.66L172,183.31l30.34,30.35a8,8,0,0,0,11.32-11.32Z"</ID>
+    <ID>MaxLineLength:PhosphorData.kt$PhosphorData$"collapse" to "M144,104V64a8,8,0,0,1,16,0V84.69l42.34-42.35a8,8,0,0,1,11.32,11.32L171.31,96H192a8,8,0,0,1,0,16H152A8,8,0,0,1,144,104Zm-40,40H64a8,8,0,0,0,0,16H84.69L42.34,202.34a8,8,0,0,0,11.32,11.32L96,171.31V192a8,8,0,0,0,16,0V152A8,8,0,0,0,104,144Zm67.31,16H192a8,8,0,0,0,0-16H152a8,8,0,0,0-8,8v40a8,8,0,0,0,16,0V171.31l42.34,42.35a8,8,0,0,0,11.32-11.32ZM104,56a8,8,0,0,0-8,8V84.69L53.66,42.34A8,8,0,0,0,42.34,53.66L84.69,96H64a8,8,0,0,0,0,16h40a8,8,0,0,0,8-8V64A8,8,0,0,0,104,56Z"</ID>
+    <ID>MaxLineLength:PhosphorData.kt$PhosphorData$"copy" to "M216,32H88a8,8,0,0,0-8,8V80H40a8,8,0,0,0-8,8V216a8,8,0,0,0,8,8H168a8,8,0,0,0,8-8V176h40a8,8,0,0,0,8-8V40A8,8,0,0,0,216,32ZM160,208H48V96H160Zm48-48H176V88a8,8,0,0,0-8-8H96V48H208Z"</ID>
+    <ID>MaxLineLength:PhosphorData.kt$PhosphorData$"copy" to "M216,32H88a8,8,0,0,0-8,8V80H40a8,8,0,0,0-8,8V216a8,8,0,0,0,8,8H168a8,8,0,0,0,8-8V176h40a8,8,0,0,0,8-8V40A8,8,0,0,0,216,32Zm-8,128H176V88a8,8,0,0,0-8-8H96V48H208Z"</ID>
+    <ID>MaxLineLength:PhosphorData.kt$PhosphorData$"crown" to "M248,80a28,28,0,1,0-51.12,15.77l-26.79,33L146,73.4a28,28,0,1,0-36.06,0L85.91,128.74l-26.79-33a28,28,0,1,0-26.6,12L47,194.63A16,16,0,0,0,62.78,208H193.22A16,16,0,0,0,209,194.63l14.47-86.85A28,28,0,0,0,248,80ZM128,40a12,12,0,1,1-12,12A12,12,0,0,1,128,40ZM24,80A12,12,0,1,1,36,92,12,12,0,0,1,24,80ZM193.22,192H62.78L48.86,108.52,81.79,149A8,8,0,0,0,88,152a7.83,7.83,0,0,0,1.08-.07,8,8,0,0,0,6.26-4.74l29.3-67.4a27,27,0,0,0,6.72,0l29.3,67.4a8,8,0,0,0,6.26,4.74A7.83,7.83,0,0,0,168,152a8,8,0,0,0,6.21-3l32.93-40.52ZM220,92a12,12,0,1,1,12-12A12,12,0,0,1,220,92Z"</ID>
+    <ID>MaxLineLength:PhosphorData.kt$PhosphorData$"crown" to "M248,80a28,28,0,1,0-51.12,15.77l-26.79,33L146,73.4a28,28,0,1,0-36.06,0L85.91,128.74l-26.79-33a28,28,0,1,0-26.6,12L47,194.63A16,16,0,0,0,62.78,208H193.22A16,16,0,0,0,209,194.63l14.47-86.85A28,28,0,0,0,248,80ZM128,40a12,12,0,1,1-12,12A12,12,0,0,1,128,40ZM24,80A12,12,0,1,1,36,92,12,12,0,0,1,24,80ZM220,92a12,12,0,1,1,12-12A12,12,0,0,1,220,92Z"</ID>
+    <ID>MaxLineLength:PhosphorData.kt$PhosphorData$"discord" to "M104,140a12,12,0,1,1-12-12A12,12,0,0,1,104,140Zm60-12a12,12,0,1,0,12,12A12,12,0,0,0,164,128Zm74.45,64.9-67,29.71a16.17,16.17,0,0,1-21.71-9.1l-8.11-22q-6.72.45-13.63.46t-13.63-.46l-8.11,22a16.18,16.18,0,0,1-21.71,9.1l-67-29.71a15.93,15.93,0,0,1-9.06-18.51L38,58A16.07,16.07,0,0,1,51,46.14l36.06-5.93a16.22,16.22,0,0,1,18.26,11.88l3.26,12.84Q118.11,64,128,64t19.4.93l3.26-12.84a16.21,16.21,0,0,1,18.26-11.88L205,46.14A16.07,16.07,0,0,1,218,58l29.53,116.38A15.93,15.93,0,0,1,238.45,192.9ZM232,178.28,202.47,62s0,0-.08,0L166.33,56a.17.17,0,0,0-.17,0l-2.83,11.14c5,.94,10,2.06,14.83,3.42A8,8,0,0,1,176,86.31a8.09,8.09,0,0,1-2.16-.3A172.25,172.25,0,0,0,128,80a172.25,172.25,0,0,0-45.84,6,8,8,0,1,1-4.32-15.4c4.82-1.36,9.78-2.48,14.82-3.42L89.83,56s0,0-.12,0h0L53.61,61.93a.17.17,0,0,0-.09,0L24,178.33,91,208a.23.23,0,0,0,.22,0L98,189.72a173.2,173.2,0,0,1-20.14-4.32A8,8,0,0,1,82.16,170,171.85,171.85,0,0,0,128,176a171.85,171.85,0,0,0,45.84-6,8,8,0,0,1,4.32,15.41A173.2,173.2,0,0,1,158,189.72L164.75,208a.22.22,0,0,0,.21,0Z"</ID>
+    <ID>MaxLineLength:PhosphorData.kt$PhosphorData$"discord" to "M247.51,174.39,218,58a16.08,16.08,0,0,0-13-11.88l-36.06-5.92a16.22,16.22,0,0,0-18.26,11.88l-.21.85a4,4,0,0,0,3.27,4.93,155.62,155.62,0,0,1,24.41,5.62,8.2,8.2,0,0,1,5.62,9.7,8,8,0,0,1-10.19,5.64,155.4,155.4,0,0,0-90.8-.1,8.22,8.22,0,0,1-10.28-4.81,8,8,0,0,1,5.08-10.33,156.85,156.85,0,0,1,24.72-5.72,4,4,0,0,0,3.27-4.93l-.21-.85A16.21,16.21,0,0,0,87.08,40.21L51,46.13A16.08,16.08,0,0,0,38,58L8.49,174.39a15.94,15.94,0,0,0,9.06,18.51l67,29.71a16.17,16.17,0,0,0,21.71-9.1l3.49-9.45a4,4,0,0,0-3.27-5.35,158.13,158.13,0,0,1-28.63-6.2,8.2,8.2,0,0,1-5.61-9.67,8,8,0,0,1,10.2-5.66,155.59,155.59,0,0,0,91.12,0,8,8,0,0,1,10.19,5.65,8.19,8.19,0,0,1-5.61,9.68,157.84,157.84,0,0,1-28.62,6.2,4,4,0,0,0-3.27,5.35l3.49,9.45a16.18,16.18,0,0,0,21.71,9.1l67-29.71A15.94,15.94,0,0,0,247.51,174.39ZM92,152a12,12,0,1,1,12-12A12,12,0,0,1,92,152Zm72,0a12,12,0,1,1,12-12A12,12,0,0,1,164,152Z"</ID>
+    <ID>MaxLineLength:PhosphorData.kt$PhosphorData$"expand" to "M109.66,146.34a8,8,0,0,1,0,11.32L83.31,184l18.35,18.34A8,8,0,0,1,96,216H48a8,8,0,0,1-8-8V160a8,8,0,0,1,13.66-5.66L72,172.69l26.34-26.35A8,8,0,0,1,109.66,146.34ZM83.31,72l18.35-18.34A8,8,0,0,0,96,40H48a8,8,0,0,0-8,8V96a8,8,0,0,0,13.66,5.66L72,83.31l26.34,26.35a8,8,0,0,0,11.32-11.32ZM208,40H160a8,8,0,0,0-5.66,13.66L172.69,72,146.34,98.34a8,8,0,0,0,11.32,11.32L184,83.31l18.34,18.35A8,8,0,0,0,216,96V48A8,8,0,0,0,208,40Zm3.06,112.61a8,8,0,0,0-8.72,1.73L184,172.69l-26.34-26.35a8,8,0,0,0-11.32,11.32L172.69,184l-18.35,18.34A8,8,0,0,0,160,216h48a8,8,0,0,0,8-8V160A8,8,0,0,0,211.06,152.61Z"</ID>
+    <ID>MaxLineLength:PhosphorData.kt$PhosphorData$"expand" to "M216,48V96a8,8,0,0,1-16,0V67.31l-42.34,42.35a8,8,0,0,1-11.32-11.32L188.69,56H160a8,8,0,0,1,0-16h48A8,8,0,0,1,216,48ZM98.34,146.34,56,188.69V160a8,8,0,0,0-16,0v48a8,8,0,0,0,8,8H96a8,8,0,0,0,0-16H67.31l42.35-42.34a8,8,0,0,0-11.32-11.32ZM208,152a8,8,0,0,0-8,8v28.69l-42.34-42.35a8,8,0,0,0-11.32,11.32L188.69,200H160a8,8,0,0,0,0,16h48a8,8,0,0,0,8-8V160A8,8,0,0,0,208,152ZM67.31,56H96a8,8,0,0,0,0-16H48a8,8,0,0,0-8,8V96a8,8,0,0,0,16,0V67.31l42.34,42.35a8,8,0,0,0,11.32-11.32Z"</ID>
+    <ID>MaxLineLength:PhosphorData.kt$PhosphorData$"fandoms" to "M229.5,113,166.06,89.94,143,26.5a16,16,0,0,0-30,0L89.94,89.94,26.5,113a16,16,0,0,0,0,30l63.44,23.07L113,229.5a16,16,0,0,0,30,0l23.07-63.44L229.5,143a16,16,0,0,0,0-30ZM157.08,152.3a8,8,0,0,0-4.78,4.78L128,223.9l-24.3-66.82a8,8,0,0,0-4.78-4.78L32.1,128l66.82-24.3a8,8,0,0,0,4.78-4.78L128,32.1l24.3,66.82a8,8,0,0,0,4.78,4.78L223.9,128Z"</ID>
+    <ID>MaxLineLength:PhosphorData.kt$PhosphorData$"fandoms" to "M240,128a15.79,15.79,0,0,1-10.5,15l-63.44,23.07L143,229.5a16,16,0,0,1-30,0L89.94,166.06,26.5,143a16,16,0,0,1,0-30L89.94,89.94,113,26.5a16,16,0,0,1,30,0l23.07,63.44L229.5,113A15.79,15.79,0,0,1,240,128Z"</ID>
+    <ID>MaxLineLength:PhosphorData.kt$PhosphorData$"flame" to "M143.38,17.85a8,8,0,0,0-12.63,3.41l-22,60.41L84.59,58.26a8,8,0,0,0-11.93.89C51,87.53,40,116.08,40,144a88,88,0,0,0,176,0C216,84.55,165.21,36,143.38,17.85Zm40.51,135.49a57.6,57.6,0,0,1-46.56,46.55A7.65,7.65,0,0,1,136,200a8,8,0,0,1-1.32-15.89c16.57-2.79,30.63-16.85,33.44-33.45a8,8,0,0,1,15.78,2.68Z"</ID>
+    <ID>MaxLineLength:PhosphorData.kt$PhosphorData$"flame" to "M183.89,153.34a57.6,57.6,0,0,1-46.56,46.55A8.75,8.75,0,0,1,136,200a8,8,0,0,1-1.32-15.89c16.57-2.79,30.63-16.85,33.44-33.45a8,8,0,0,1,15.78,2.68ZM216,144a88,88,0,0,1-176,0c0-27.92,11-56.47,32.66-84.85a8,8,0,0,1,11.93-.89l24.12,23.41,22-60.41a8,8,0,0,1,12.63-3.41C165.21,36,216,84.55,216,144Zm-16,0c0-46.09-35.79-85.92-58.21-106.33L119.52,98.74a8,8,0,0,1-13.09,3L80.06,76.16C64.09,99.21,56,122,56,144a72,72,0,0,0,144,0Z"</ID>
+    <ID>MaxLineLength:PhosphorData.kt$PhosphorData$"friends" to "M256,136a8,8,0,0,1-8,8H232v16a8,8,0,0,1-16,0V144H200a8,8,0,0,1,0-16h16V112a8,8,0,0,1,16,0v16h16A8,8,0,0,1,256,136ZM144,157.68a68,68,0,1,0-71.9,0c-20.65,6.76-39.23,19.39-54.17,37.17A8,8,0,0,0,24,208H192a8,8,0,0,0,6.13-13.15C183.18,177.07,164.6,164.44,144,157.68Z"</ID>
+    <ID>MaxLineLength:PhosphorData.kt$PhosphorData$"friends" to "M256,136a8,8,0,0,1-8,8H232v16a8,8,0,0,1-16,0V144H200a8,8,0,0,1,0-16h16V112a8,8,0,0,1,16,0v16h16A8,8,0,0,1,256,136Zm-57.87,58.85a8,8,0,0,1-12.26,10.3C165.75,181.19,138.09,168,108,168s-57.75,13.19-77.87,37.15a8,8,0,0,1-12.25-10.3c14.94-17.78,33.52-30.41,54.17-37.17a68,68,0,1,1,71.9,0C164.6,164.44,183.18,177.07,198.13,194.85ZM108,152a52,52,0,1,0-52-52A52.06,52.06,0,0,0,108,152Z"</ID>
+    <ID>MaxLineLength:PhosphorData.kt$PhosphorData$"globe" to "M128,24h0A104,104,0,1,0,232,128,104.12,104.12,0,0,0,128,24Zm78.36,64H170.71a135.28,135.28,0,0,0-22.3-45.6A88.29,88.29,0,0,1,206.37,88ZM216,128a87.61,87.61,0,0,1-3.33,24H174.16a157.44,157.44,0,0,0,0-48h38.51A87.61,87.61,0,0,1,216,128ZM128,43a115.27,115.27,0,0,1,26,45H102A115.11,115.11,0,0,1,128,43ZM102,168H154a115.11,115.11,0,0,1-26,45A115.27,115.27,0,0,1,102,168Zm-3.9-16a140.84,140.84,0,0,1,0-48h59.88a140.84,140.84,0,0,1,0,48Zm50.35,61.6a135.28,135.28,0,0,0,22.3-45.6h35.66A88.29,88.29,0,0,1,148.41,213.6Z"</ID>
+    <ID>MaxLineLength:PhosphorData.kt$PhosphorData$"globe" to "M128,24h0A104,104,0,1,0,232,128,104.12,104.12,0,0,0,128,24Zm88,104a87.61,87.61,0,0,1-3.33,24H174.16a157.44,157.44,0,0,0,0-48h38.51A87.61,87.61,0,0,1,216,128ZM102,168H154a115.11,115.11,0,0,1-26,45A115.27,115.27,0,0,1,102,168Zm-3.9-16a140.84,140.84,0,0,1,0-48h59.88a140.84,140.84,0,0,1,0,48ZM40,128a87.61,87.61,0,0,1,3.33-24H81.84a157.44,157.44,0,0,0,0,48H43.33A87.61,87.61,0,0,1,40,128ZM154,88H102a115.11,115.11,0,0,1,26-45A115.27,115.27,0,0,1,154,88Zm52.33,0H170.71a135.28,135.28,0,0,0-22.3-45.6A88.29,88.29,0,0,1,206.37,88ZM107.59,42.4A135.28,135.28,0,0,0,85.29,88H49.63A88.29,88.29,0,0,1,107.59,42.4ZM49.63,168H85.29a135.28,135.28,0,0,0,22.3,45.6A88.29,88.29,0,0,1,49.63,168Zm98.78,45.6a135.28,135.28,0,0,0,22.3-45.6h35.66A88.29,88.29,0,0,1,148.41,213.6Z"</ID>
+    <ID>MaxLineLength:PhosphorData.kt$PhosphorData$"headphones" to "M201.89,54.66A103.43,103.43,0,0,0,128.79,24H128A104,104,0,0,0,24,128v56a24,24,0,0,0,24,24H64a24,24,0,0,0,24-24V144a24,24,0,0,0-24-24H40.36A88,88,0,0,1,128,40h.67a87.71,87.71,0,0,1,87,80H192a24,24,0,0,0-24,24v40a24,24,0,0,0,24,24h16a24,24,0,0,0,24-24V128A103.41,103.41,0,0,0,201.89,54.66ZM64,136a8,8,0,0,1,8,8v40a8,8,0,0,1-8,8H48a8,8,0,0,1-8-8V136Zm152,48a8,8,0,0,1-8,8H192a8,8,0,0,1-8-8V144a8,8,0,0,1,8-8h24Z"</ID>
+    <ID>MaxLineLength:PhosphorData.kt$PhosphorData$"headphones" to "M232,128v56a24,24,0,0,1-24,24H192a24,24,0,0,1-24-24V144a24,24,0,0,1,24-24h23.65a87.71,87.71,0,0,0-87-80H128a88,88,0,0,0-87.64,80H64a24,24,0,0,1,24,24v40a24,24,0,0,1-24,24H48a24,24,0,0,1-24-24V128A104.11,104.11,0,0,1,201.89,54.66,103.41,103.41,0,0,1,232,128Z"</ID>
+    <ID>MaxLineLength:PhosphorData.kt$PhosphorData$"headphonesOff" to "M213.92,210.62a8,8,0,1,1-11.84,10.76L191.8,210.07a103.18,103.18,0,0,0,11.83-10.77ZM64.2,45.93,53.92,34.62A8,8,0,1,0,42.08,45.38L52.37,56.7A103.18,103.18,0,0,1,64.2,45.93ZM203.63,199.3,64.2,45.93A103.94,103.94,0,0,1,203.63,199.3ZM159,104a32,32,0,0,0-20.08-22.09,8,8,0,0,0-5.45,15,16,16,0,0,1,10,11,8,8,0,0,0,7.74,6,7.68,7.68,0,0,0,2-.26A8,8,0,0,0,159,104Zm33,8a64,64,0,0,0-85.89-60.16,8,8,0,0,0,5.47,15A48,48,0,0,1,176,112a8,8,0,0,0,16,0Zm-44,56a20,20,0,0,1-20-20,24.11,24.11,0,0,1,1-7l-20.45-22.5A7.91,7.91,0,0,1,104,120a8,8,0,0,1-8-8,32,32,0,0,1,.68-6.56L84.39,91.92A47.59,47.59,0,0,0,80,112c0,11.9,6.71,20.5,13.82,29.6,7,8.92,14.18,18.15,14.18,30.4a20,20,0,0,0,34,14.29,8,8,0,1,1,11.19,11.42A36,36,0,0,1,92,172c0-6.74-5-13.14-10.79-20.55C73.54,141.63,64,129.41,64,112a63.5,63.5,0,0,1,9-32.66L52.37,56.7A103.94,103.94,0,0,0,191.8,210.07L153,167.37A19.82,19.82,0,0,1,148,168Z"</ID>
+    <ID>MaxLineLength:PhosphorData.kt$PhosphorData$"headphonesOff" to "M213.92,210.62a8,8,0,1,1-11.84,10.76l-35-38.45A24,24,0,0,1,136,160a40.83,40.83,0,0,1,1.21-10L96,104.66A8,8,0,0,1,80,104a47.84,47.84,0,0,1,2.22-14.46L64.5,70A71.47,71.47,0,0,0,56,104c0,26.7,8.53,34.92,17.57,43.64C82.21,156,92,165.41,92,188a36,36,0,0,0,36,36c10.24,0,18.45-4.16,25.83-13.09a8,8,0,1,1,12.34,10.18C155.81,233.64,143,240,128,240a52.06,52.06,0,0,1-52-52c0-15.79-5.68-21.27-13.54-28.84C52.46,149.5,40,137.5,40,104A87.26,87.26,0,0,1,53.21,57.62L42.08,45.38A8,8,0,1,1,53.92,34.62ZM91.09,42.17A72,72,0,0,1,200,104a8,8,0,0,0,16,0A88,88,0,0,0,82.87,28.44a8,8,0,1,0,8.22,13.73Zm69.23,85a8,8,0,0,0,10.78-3.44A41.93,41.93,0,0,0,176,104a48,48,0,0,0-63.57-45.42,8,8,0,0,0,5.19,15.14A32,32,0,0,1,160,104a26,26,0,0,1-3.12,12.34A8,8,0,0,0,160.32,127.12Z"</ID>
+    <ID>MaxLineLength:PhosphorData.kt$PhosphorData$"heart" to "M178,40c-20.65,0-38.73,8.88-50,23.89C116.73,48.88,98.65,40,78,40a62.07,62.07,0,0,0-62,62c0,70,103.79,126.66,108.21,129a8,8,0,0,0,7.58,0C136.21,228.66,240,172,240,102A62.07,62.07,0,0,0,178,40ZM128,214.8C109.74,204.16,32,155.69,32,102A46.06,46.06,0,0,1,78,56c19.45,0,35.78,10.36,42.6,27a8,8,0,0,0,14.8,0c6.82-16.67,23.15-27,42.6-27a46.06,46.06,0,0,1,46,46C224,155.61,146.24,204.15,128,214.8Z"</ID>
+    <ID>MaxLineLength:PhosphorData.kt$PhosphorData$"heart" to "M240,102c0,70-103.79,126.66-108.21,129a8,8,0,0,1-7.58,0C119.79,228.66,16,172,16,102A62.07,62.07,0,0,1,78,40c20.65,0,38.73,8.88,50,23.89C139.27,48.88,157.35,40,178,40A62.07,62.07,0,0,1,240,102Z"</ID>
+    <ID>MaxLineLength:PhosphorData.kt$PhosphorData$"highlighter" to "M253.66,106.34a8,8,0,0,0-11.32,0L192,156.69,107.31,72l50.35-50.34a8,8,0,1,0-11.32-11.32L96,60.69A16,16,0,0,0,93.18,79.5L72,100.69a16,16,0,0,0,0,22.62L76.69,128,18.34,186.34a8,8,0,0,0,3.13,13.25l72,24A7.88,7.88,0,0,0,96,224a8,8,0,0,0,5.66-2.34L136,187.31l4.69,4.69a16,16,0,0,0,22.62,0l21.18-21.18A16,16,0,0,0,203.31,168l50.35-50.34A8,8,0,0,0,253.66,106.34ZM152,180.69,83.31,112,104,91.31,172.69,160Z"</ID>
+    <ID>MaxLineLength:PhosphorData.kt$PhosphorData$"highlighter" to "M253.66,106.34a8,8,0,0,0-11.32,0L192,156.69,107.31,72l50.35-50.34a8,8,0,1,0-11.32-11.32L96,60.69A16,16,0,0,0,93.18,79.5L72,100.69a16,16,0,0,0,0,22.62L76.69,128,18.34,186.34a8,8,0,0,0,3.13,13.25l72,24A7.88,7.88,0,0,0,96,224a8,8,0,0,0,5.66-2.34L136,187.31l4.69,4.69a16,16,0,0,0,22.62,0l21.19-21.18A16,16,0,0,0,203.31,168l50.35-50.34A8,8,0,0,0,253.66,106.34ZM93.84,206.85l-55-18.35L88,139.31,124.69,176ZM152,180.69,83.31,112,104,91.31,172.69,160Z"</ID>
+    <ID>MaxLineLength:PhosphorData.kt$PhosphorData$"hint" to "M220.49,190.83a12,12,0,0,1,0,17L207.8,220.49a12,12,0,0,1-17,0l-56.56-56.57L115,214.09c0,.1-.08.21-.13.32a15.83,15.83,0,0,1-14.6,9.59l-.79,0a15.83,15.83,0,0,1-14.41-11L32.8,52.92A16,16,0,0,1,52.92,32.8L213,85.07a16,16,0,0,1,1.41,29.8l-.32.13-50.17,19.27ZM96,32a8,8,0,0,0,8-8V16a8,8,0,0,0-16,0v8A8,8,0,0,0,96,32ZM16,104h8a8,8,0,0,0,0-16H16a8,8,0,0,0,0,16ZM124.42,39.16a8,8,0,0,0,10.74-3.58l8-16a8,8,0,0,0-14.31-7.16l-8,16A8,8,0,0,0,124.42,39.16Zm-96,81.69-16,8a8,8,0,0,0,7.16,14.31l16-8a8,8,0,1,0-7.16-14.31Z"</ID>
+    <ID>MaxLineLength:PhosphorData.kt$PhosphorData$"hint" to "M88,24V16a8,8,0,0,1,16,0v8a8,8,0,0,1-16,0ZM16,104h8a8,8,0,0,0,0-16H16a8,8,0,0,0,0,16ZM124.42,39.16a8,8,0,0,0,10.74-3.58l8-16a8,8,0,0,0-14.31-7.16l-8,16A8,8,0,0,0,124.42,39.16Zm-96,81.69-16,8a8,8,0,0,0,7.16,14.31l16-8a8,8,0,1,0-7.16-14.31ZM219.31,184a16,16,0,0,1,0,22.63l-12.68,12.68a16,16,0,0,1-22.63,0L132.7,168,115,214.09c0,.1-.08.21-.13.32a15.83,15.83,0,0,1-14.6,9.59l-.79,0a15.83,15.83,0,0,1-14.41-11L32.8,52.92A16,16,0,0,1,52.92,32.8L213,85.07a16,16,0,0,1,1.41,29.8l-.32.13L168,132.69ZM208,195.31,156.69,144h0a16,16,0,0,1,4.93-26l.32-.14,45.95-17.64L48,48l52.2,159.86,17.65-46c0-.11.08-.22.13-.33a16,16,0,0,1,11.69-9.34,16.72,16.72,0,0,1,3-.28,16,16,0,0,1,11.3,4.69L195.31,208Z"</ID>
+    <ID>MaxLineLength:PhosphorData.kt$PhosphorData$"home" to "M219.31,108.68l-80-80a16,16,0,0,0-22.62,0l-80,80A15.87,15.87,0,0,0,32,120v96a8,8,0,0,0,8,8h64a8,8,0,0,0,8-8V160h32v56a8,8,0,0,0,8,8h64a8,8,0,0,0,8-8V120A15.87,15.87,0,0,0,219.31,108.68ZM208,208H160V152a8,8,0,0,0-8-8H104a8,8,0,0,0-8,8v56H48V120l80-80,80,80Z"</ID>
+    <ID>MaxLineLength:PhosphorData.kt$PhosphorData$"home" to "M224,120v96a8,8,0,0,1-8,8H160a8,8,0,0,1-8-8V164a4,4,0,0,0-4-4H108a4,4,0,0,0-4,4v52a8,8,0,0,1-8,8H40a8,8,0,0,1-8-8V120a16,16,0,0,1,4.69-11.31l80-80a16,16,0,0,1,22.62,0l80,80A16,16,0,0,1,224,120Z"</ID>
+    <ID>MaxLineLength:PhosphorData.kt$PhosphorData$"image" to "M216,40H40A16,16,0,0,0,24,56V200a16,16,0,0,0,16,16H216a16,16,0,0,0,16-16V56A16,16,0,0,0,216,40ZM156,88a12,12,0,1,1-12,12A12,12,0,0,1,156,88Zm60,112H40V160.69l46.34-46.35a8,8,0,0,1,11.32,0h0L165,181.66a8,8,0,0,0,11.32-11.32l-17.66-17.65L173,138.34a8,8,0,0,1,11.31,0L216,170.07V200Z"</ID>
+    <ID>MaxLineLength:PhosphorData.kt$PhosphorData$"image" to "M216,40H40A16,16,0,0,0,24,56V200a16,16,0,0,0,16,16H216a16,16,0,0,0,16-16V56A16,16,0,0,0,216,40Zm0,16V158.75l-26.07-26.06a16,16,0,0,0-22.63,0l-20,20-44-44a16,16,0,0,0-22.62,0L40,149.37V56ZM40,172l52-52,80,80H40Zm176,28H194.63l-36-36,20-20L216,181.38V200ZM144,100a12,12,0,1,1,12,12A12,12,0,0,1,144,100Z"</ID>
+    <ID>MaxLineLength:PhosphorData.kt$PhosphorData$"leave" to "M120,216a8,8,0,0,1-8,8H48a8,8,0,0,1-8-8V40a8,8,0,0,1,8-8h64a8,8,0,0,1,0,16H56V208h56A8,8,0,0,1,120,216Zm109.66-93.66-40-40A8,8,0,0,0,176,88v32H112a8,8,0,0,0,0,16h64v32a8,8,0,0,0,13.66,5.66l40-40A8,8,0,0,0,229.66,122.34Z"</ID>
+    <ID>MaxLineLength:PhosphorData.kt$PhosphorData$"leave" to "M120,216a8,8,0,0,1-8,8H48a8,8,0,0,1-8-8V40a8,8,0,0,1,8-8h64a8,8,0,0,1,0,16H56V208h56A8,8,0,0,1,120,216Zm109.66-93.66-40-40a8,8,0,0,0-11.32,11.32L204.69,120H112a8,8,0,0,0,0,16h92.69l-26.35,26.34a8,8,0,0,0,11.32,11.32l40-40A8,8,0,0,0,229.66,122.34Z"</ID>
+    <ID>MaxLineLength:PhosphorData.kt$PhosphorData$"library" to "M184,32H72A16,16,0,0,0,56,48V224a8,8,0,0,0,12.24,6.78L128,193.43l59.77,37.35A8,8,0,0,0,200,224V48A16,16,0,0,0,184,32Zm0,177.57-51.77-32.35a8,8,0,0,0-8.48,0L72,209.57V48H184Z"</ID>
+    <ID>MaxLineLength:PhosphorData.kt$PhosphorData$"link" to "M208,32H48A16,16,0,0,0,32,48V208a16,16,0,0,0,16,16H208a16,16,0,0,0,16-16V48A16,16,0,0,0,208,32ZM115.7,192.49a43.31,43.31,0,0,1-55-66.43l25.37-25.37a43.35,43.35,0,0,1,61.25,0,42.9,42.9,0,0,1,9.95,15.43,8,8,0,1,1-15,5.6A27.33,27.33,0,0,0,97.37,112L72,137.37a27.32,27.32,0,0,0,34.68,41.91,8,8,0,1,1,9,13.21Zm79.61-62.55-25.37,25.37A43,43,0,0,1,139.32,168h0a43.35,43.35,0,0,1-40.53-28.12,8,8,0,1,1,15-5.6A27.35,27.35,0,0,0,139.28,152h0a27.14,27.14,0,0,0,19.32-8L184,118.63a27.32,27.32,0,0,0-34.68-41.91,8,8,0,1,1-9-13.21,43.32,43.32,0,0,1,55,66.43Z"</ID>
+    <ID>MaxLineLength:PhosphorData.kt$PhosphorData$"link" to "M240,88.23a54.43,54.43,0,0,1-16,37L189.25,160a54.27,54.27,0,0,1-38.63,16h-.05A54.63,54.63,0,0,1,96,119.84a8,8,0,0,1,16,.45A38.62,38.62,0,0,0,150.58,160h0a38.39,38.39,0,0,0,27.31-11.31l34.75-34.75a38.63,38.63,0,0,0-54.63-54.63l-11,11A8,8,0,0,1,135.7,59l11-11A54.65,54.65,0,0,1,224,48,54.86,54.86,0,0,1,240,88.23ZM109,185.66l-11,11A38.41,38.41,0,0,1,70.6,208h0a38.63,38.63,0,0,1-27.29-65.94L78,107.31A38.63,38.63,0,0,1,144,135.71a8,8,0,0,0,16,.45A54.86,54.86,0,0,0,144,96a54.65,54.65,0,0,0-77.27,0L32,130.75A54.62,54.62,0,0,0,70.56,224h0a54.28,54.28,0,0,0,38.64-16l11-11A8,8,0,0,0,109,185.66Z"</ID>
+    <ID>MaxLineLength:PhosphorData.kt$PhosphorData$"lock" to "M208,80H176V56a48,48,0,0,0-96,0V80H48A16,16,0,0,0,32,96V208a16,16,0,0,0,16,16H208a16,16,0,0,0,16-16V96A16,16,0,0,0,208,80ZM96,56a32,32,0,0,1,64,0V80H96Z"</ID>
+    <ID>MaxLineLength:PhosphorData.kt$PhosphorData$"lock" to "M208,80H176V56a48,48,0,0,0-96,0V80H48A16,16,0,0,0,32,96V208a16,16,0,0,0,16,16H208a16,16,0,0,0,16-16V96A16,16,0,0,0,208,80ZM96,56a32,32,0,0,1,64,0V80H96ZM208,208H48V96H208V208Z"</ID>
+    <ID>MaxLineLength:PhosphorData.kt$PhosphorData$"mic" to "M128,176a48.05,48.05,0,0,0,48-48V64a48,48,0,0,0-96,0v64A48.05,48.05,0,0,0,128,176ZM96,64a32,32,0,0,1,64,0v64a32,32,0,0,1-64,0Zm40,143.6V240a8,8,0,0,1-16,0V207.6A80.11,80.11,0,0,1,48,128a8,8,0,0,1,16,0,64,64,0,0,0,128,0,8,8,0,0,1,16,0A80.11,80.11,0,0,1,136,207.6Z"</ID>
+    <ID>MaxLineLength:PhosphorData.kt$PhosphorData$"mic" to "M80,128V64a48,48,0,0,1,96,0v64a48,48,0,0,1-96,0Zm128,0a8,8,0,0,0-16,0,64,64,0,0,1-128,0,8,8,0,0,0-16,0,80.11,80.11,0,0,0,72,79.6V240a8,8,0,0,0,16,0V207.6A80.11,80.11,0,0,0,208,128Z"</ID>
+    <ID>MaxLineLength:PhosphorData.kt$PhosphorData$"micOff" to "M213.38,229.92a8,8,0,0,1-11.3-.54l-30.92-34A78.83,78.83,0,0,1,136,207.59V240a8,8,0,0,1-16,0V207.6A80.11,80.11,0,0,1,48,128a8,8,0,0,1,16,0,64.07,64.07,0,0,0,64,64,63.41,63.41,0,0,0,32.21-8.68l-11.1-12.2A48,48,0,0,1,80,128V95.09L42.08,53.38A8,8,0,0,1,53.92,42.62l160,176A8,8,0,0,1,213.38,229.92Zm-24.19-63.13a7.88,7.88,0,0,0,3.51.82,8,8,0,0,0,7.19-4.49A79.16,79.16,0,0,0,208,128a8,8,0,0,0-16,0,63.32,63.32,0,0,1-6.48,28.09A8,8,0,0,0,189.19,166.79Zm-27.33-29.22A8,8,0,0,0,175.74,133a49.49,49.49,0,0,0,.26-5V64A48,48,0,0,0,84,44.87a8,8,0,0,0,1.41,8.57Z"</ID>
+    <ID>MaxLineLength:PhosphorData.kt$PhosphorData$"micOff" to "M213.92,218.62l-160-176A8,8,0,0,0,42.08,53.38L80,95.09V128a48,48,0,0,0,69.11,43.12l11.1,12.2A63.41,63.41,0,0,1,128,192a64.07,64.07,0,0,1-64-64,8,8,0,0,0-16,0,80.11,80.11,0,0,0,72,79.6V240a8,8,0,0,0,16,0V207.59a78.83,78.83,0,0,0,35.16-12.22l30.92,34a8,8,0,1,0,11.84-10.76ZM128,160a32,32,0,0,1-32-32V112.69l41.66,45.82A32,32,0,0,1,128,160Zm57.52-3.91A63.32,63.32,0,0,0,192,128a8,8,0,0,1,16,0,79.16,79.16,0,0,1-8.11,35.12,8,8,0,0,1-7.19,4.49,7.88,7.88,0,0,1-3.51-.82A8,8,0,0,1,185.52,156.09ZM84,44.87A48,48,0,0,1,176,64v64a49.19,49.19,0,0,1-.26,5,8,8,0,0,1-8,7.17,8.13,8.13,0,0,1-.84,0,8,8,0,0,1-7.12-8.79c.11-1.1.17-2.24.17-3.36V64A32,32,0,0,0,98.64,51.25,8,8,0,1,1,84,44.87Z"</ID>
+    <ID>MaxLineLength:PhosphorData.kt$PhosphorData$"minimize" to "M208,32H48A16,16,0,0,0,32,48V208a16,16,0,0,0,16,16H208a16,16,0,0,0,16-16V48A16,16,0,0,0,208,32ZM184,136H72a8,8,0,0,1,0-16H184a8,8,0,0,1,0,16Z"</ID>
+    <ID>MaxLineLength:PhosphorData.kt$PhosphorData$"monitor" to "M208,40H48A24,24,0,0,0,24,64V176a24,24,0,0,0,24,24H208a24,24,0,0,0,24-24V64A24,24,0,0,0,208,40Zm8,136a8,8,0,0,1-8,8H48a8,8,0,0,1-8-8V64a8,8,0,0,1,8-8H208a8,8,0,0,1,8,8Zm-48,48a8,8,0,0,1-8,8H96a8,8,0,0,1,0-16h64A8,8,0,0,1,168,224Z"</ID>
+    <ID>MaxLineLength:PhosphorData.kt$PhosphorData$"monitor" to "M232,64V176a24,24,0,0,1-24,24H48a24,24,0,0,1-24-24V64A24,24,0,0,1,48,40H208A24,24,0,0,1,232,64ZM160,216H96a8,8,0,0,0,0,16h64a8,8,0,0,0,0-16Z"</ID>
+    <ID>MaxLineLength:PhosphorData.kt$PhosphorData$"more" to "M224,80H32A16,16,0,0,0,16,96v64a16,16,0,0,0,16,16H224a16,16,0,0,0,16-16V96A16,16,0,0,0,224,80ZM60,140a12,12,0,1,1,12-12A12,12,0,0,1,60,140Zm68,0a12,12,0,1,1,12-12A12,12,0,0,1,128,140Zm68,0a12,12,0,1,1,12-12A12,12,0,0,1,196,140Z"</ID>
+    <ID>MaxLineLength:PhosphorData.kt$PhosphorData$"music" to "M212.92,17.69a8,8,0,0,0-6.86-1.45l-128,32A8,8,0,0,0,72,56V166.08A36,36,0,1,0,88,196V110.25l112-28v51.83A36,36,0,1,0,216,164V24A8,8,0,0,0,212.92,17.69ZM52,216a20,20,0,1,1,20-20A20,20,0,0,1,52,216ZM88,93.75V62.25l112-28v31.5ZM180,184a20,20,0,1,1,20-20A20,20,0,0,1,180,184Z"</ID>
+    <ID>MaxLineLength:PhosphorData.kt$PhosphorData$"music" to "M212.92,17.71a7.89,7.89,0,0,0-6.86-1.46l-128,32A8,8,0,0,0,72,56V166.1A36,36,0,1,0,88,196V102.25l112-28V134.1A36,36,0,1,0,216,164V24A8,8,0,0,0,212.92,17.71Z"</ID>
+    <ID>MaxLineLength:PhosphorData.kt$PhosphorData$"next" to "M200,32a8,8,0,0,0-8,8v69.23L72.43,34.45A15.95,15.95,0,0,0,48,47.88V208.12a16,16,0,0,0,24.43,13.43L192,146.77V216a8,8,0,0,0,16,0V40A8,8,0,0,0,200,32ZM64,207.93V48.05l127.84,80Z"</ID>
+    <ID>MaxLineLength:PhosphorData.kt$PhosphorData$"next" to "M208,40V216a8,8,0,0,1-16,0V146.77L72.43,221.55A15.95,15.95,0,0,1,48,208.12V47.88A15.95,15.95,0,0,1,72.43,34.45L192,109.23V40a8,8,0,0,1,16,0Z"</ID>
+    <ID>MaxLineLength:PhosphorData.kt$PhosphorData$"pause" to "M200,32H160a16,16,0,0,0-16,16V208a16,16,0,0,0,16,16h40a16,16,0,0,0,16-16V48A16,16,0,0,0,200,32Zm0,176H160V48h40ZM96,32H56A16,16,0,0,0,40,48V208a16,16,0,0,0,16,16H96a16,16,0,0,0,16-16V48A16,16,0,0,0,96,32Zm0,176H56V48H96Z"</ID>
+    <ID>MaxLineLength:PhosphorData.kt$PhosphorData$"pause" to "M216,48V208a16,16,0,0,1-16,16H160a16,16,0,0,1-16-16V48a16,16,0,0,1,16-16h40A16,16,0,0,1,216,48ZM96,32H56A16,16,0,0,0,40,48V208a16,16,0,0,0,16,16H96a16,16,0,0,0,16-16V48A16,16,0,0,0,96,32Z"</ID>
+    <ID>MaxLineLength:PhosphorData.kt$PhosphorData$"pen" to "M227.31,73.37,182.63,28.68a16,16,0,0,0-22.63,0L36.69,152A15.86,15.86,0,0,0,32,163.31V208a16,16,0,0,0,16,16H92.69A15.86,15.86,0,0,0,104,219.31L227.31,96a16,16,0,0,0,0-22.63ZM192,108.68,147.31,64l24-24L216,84.68Z"</ID>
+    <ID>MaxLineLength:PhosphorData.kt$PhosphorData$"pen" to "M227.31,73.37,182.63,28.68a16,16,0,0,0-22.63,0L36.69,152A15.86,15.86,0,0,0,32,163.31V208a16,16,0,0,0,16,16H92.69A15.86,15.86,0,0,0,104,219.31L227.31,96a16,16,0,0,0,0-22.63ZM92.69,208H48V163.31l88-88L180.69,120ZM192,108.68,147.31,64l24-24L216,84.68Z"</ID>
+    <ID>MaxLineLength:PhosphorData.kt$PhosphorData$"play" to "M232.4,114.49,88.32,26.35a16,16,0,0,0-16.2-.3A15.86,15.86,0,0,0,64,39.87V216.13A15.94,15.94,0,0,0,80,232a16.07,16.07,0,0,0,8.36-2.35L232.4,141.51a15.81,15.81,0,0,0,0-27ZM80,215.94V40l143.83,88Z"</ID>
+    <ID>MaxLineLength:PhosphorData.kt$PhosphorData$"play" to "M240,128a15.74,15.74,0,0,1-7.6,13.51L88.32,229.65a16,16,0,0,1-16.2.3A15.86,15.86,0,0,1,64,216.13V39.87a15.86,15.86,0,0,1,8.12-13.82,16,16,0,0,1,16.2.3L232.4,114.49A15.74,15.74,0,0,1,240,128Z"</ID>
+    <ID>MaxLineLength:PhosphorData.kt$PhosphorData$"plus" to "M208,32H48A16,16,0,0,0,32,48V208a16,16,0,0,0,16,16H208a16,16,0,0,0,16-16V48A16,16,0,0,0,208,32ZM184,136H136v48a8,8,0,0,1-16,0V136H72a8,8,0,0,1,0-16h48V72a8,8,0,0,1,16,0v48h48a8,8,0,0,1,0,16Z"</ID>
+    <ID>MaxLineLength:PhosphorData.kt$PhosphorData$"pointer" to "M168,132.69,214.08,115l.33-.13A16,16,0,0,0,213,85.07L52.92,32.8A15.95,15.95,0,0,0,32.8,52.92L85.07,213a15.82,15.82,0,0,0,14.41,11l.78,0a15.84,15.84,0,0,0,14.61-9.59l.13-.33L132.69,168,184,219.31a16,16,0,0,0,22.63,0l12.68-12.68a16,16,0,0,0,0-22.63ZM195.31,208,144,156.69a16,16,0,0,0-26,4.93c0,.11-.09.22-.13.32l-17.65,46L48,48l159.85,52.2-45.95,17.64-.32.13a16,16,0,0,0-4.93,26h0L208,195.31Z"</ID>
+    <ID>MaxLineLength:PhosphorData.kt$PhosphorData$"pointer" to "M220.49,207.8,207.8,220.49a12,12,0,0,1-17,0l-56.57-56.57L115,214.08l-.13.33A15.84,15.84,0,0,1,100.26,224l-.78,0a15.82,15.82,0,0,1-14.41-11L32.8,52.92A15.95,15.95,0,0,1,52.92,32.8L213,85.07a16,16,0,0,1,1.41,29.8l-.33.13-50.16,19.27,56.57,56.56A12,12,0,0,1,220.49,207.8Z"</ID>
+    <ID>MaxLineLength:PhosphorData.kt$PhosphorData$"previous" to "M199.81,34a16,16,0,0,0-16.24.43L64,109.23V40a8,8,0,0,0-16,0V216a8,8,0,0,0,16,0V146.77l119.57,74.78A15.95,15.95,0,0,0,208,208.12V47.88A15.86,15.86,0,0,0,199.81,34ZM192,208,64.16,128,192,48.07Z"</ID>
+    <ID>MaxLineLength:PhosphorData.kt$PhosphorData$"previous" to "M208,47.88V208.12a16,16,0,0,1-24.43,13.43L64,146.77V216a8,8,0,0,1-16,0V40a8,8,0,0,1,16,0v69.23L183.57,34.45A15.95,15.95,0,0,1,208,47.88Z"</ID>
+    <ID>MaxLineLength:PhosphorData.kt$PhosphorData$"queue" to "M208,32H48A16,16,0,0,0,32,48V208a16,16,0,0,0,16,16H208a16,16,0,0,0,16-16V48A16,16,0,0,0,208,32ZM64,72H192a8,8,0,0,1,0,16H64a8,8,0,0,1,0-16Zm40,112H64a8,8,0,0,1,0-16h40a8,8,0,0,1,0,16Zm0-48H64a8,8,0,0,1,0-16h40a8,8,0,0,1,0,16Zm92.44,22.66-48,32A8,8,0,0,1,144,192a8,8,0,0,1-8-8V120a8,8,0,0,1,12.44-6.66l48,32a8,8,0,0,1,0,13.32Z"</ID>
+    <ID>MaxLineLength:PhosphorData.kt$PhosphorData$"queue" to "M32,64a8,8,0,0,1,8-8H216a8,8,0,0,1,0,16H40A8,8,0,0,1,32,64Zm104,56H40a8,8,0,0,0,0,16h96a8,8,0,0,0,0-16Zm0,64H40a8,8,0,0,0,0,16h96a8,8,0,0,0,0-16Zm112-24a8,8,0,0,1-3.76,6.78l-64,40A8,8,0,0,1,168,200V120a8,8,0,0,1,12.24-6.78l64,40A8,8,0,0,1,248,160Zm-23.09,0L184,134.43v51.14Z"</ID>
+    <ID>MaxLineLength:PhosphorData.kt$PhosphorData$"repeat" to "M24,128A72.08,72.08,0,0,1,96,56H204.69L194.34,45.66a8,8,0,0,1,11.32-11.32l24,24a8,8,0,0,1,0,11.32l-24,24a8,8,0,0,1-11.32-11.32L204.69,72H96a56.06,56.06,0,0,0-56,56,8,8,0,0,1-16,0Zm200-8a8,8,0,0,0-8,8,56.06,56.06,0,0,1-56,56H51.31l10.35-10.34a8,8,0,0,0-11.32-11.32l-24,24a8,8,0,0,0,0,11.32l24,24a8,8,0,0,0,11.32-11.32L51.31,200H160a72.08,72.08,0,0,0,72-72A8,8,0,0,0,224,120Z"</ID>
+    <ID>MaxLineLength:PhosphorData.kt$PhosphorData$"repeat" to "M24,128A72.08,72.08,0,0,1,96,56h96V40a8,8,0,0,1,13.66-5.66l24,24a8,8,0,0,1,0,11.32l-24,24A8,8,0,0,1,192,88V72H96a56.06,56.06,0,0,0-56,56,8,8,0,0,1-16,0Zm200-8a8,8,0,0,0-8,8,56.06,56.06,0,0,1-56,56H64V168a8,8,0,0,0-13.66-5.66l-24,24a8,8,0,0,0,0,11.32l24,24A8,8,0,0,0,64,216V200h96a72.08,72.08,0,0,0,72-72A8,8,0,0,0,224,120Z"</ID>
+    <ID>MaxLineLength:PhosphorData.kt$PhosphorData$"repeatOne" to "M24,128A72.08,72.08,0,0,1,96,56H204.69L194.34,45.66a8,8,0,0,1,11.32-11.32l24,24a8,8,0,0,1,0,11.32l-24,24a8,8,0,0,1-11.32-11.32L204.69,72H96a56.06,56.06,0,0,0-56,56,8,8,0,0,1-16,0Zm200-8a8,8,0,0,0-8,8,56.06,56.06,0,0,1-56,56H51.31l10.35-10.34a8,8,0,0,0-11.32-11.32l-24,24a8,8,0,0,0,0,11.32l24,24a8,8,0,0,0,11.32-11.32L51.31,200H160a72.08,72.08,0,0,0,72-72A8,8,0,0,0,224,120Zm-88,40a8,8,0,0,0,8-8V104a8,8,0,0,0-11.58-7.16l-16,8a8,8,0,1,0,7.16,14.31l4.42-2.21V152A8,8,0,0,0,136,160Z"</ID>
+    <ID>MaxLineLength:PhosphorData.kt$PhosphorData$"repeatOne" to "M24,128A72.08,72.08,0,0,1,96,56h96V40a8,8,0,0,1,13.66-5.66l24,24a8,8,0,0,1,0,11.32l-24,24A8,8,0,0,1,192,88V72H96a56.06,56.06,0,0,0-56,56,8,8,0,0,1-16,0Zm200-8a8,8,0,0,0-8,8,56.06,56.06,0,0,1-56,56H64V168a8,8,0,0,0-13.66-5.66l-24,24a8,8,0,0,0,0,11.32l24,24A8,8,0,0,0,64,216V200h96a72.08,72.08,0,0,0,72-72A8,8,0,0,0,224,120Zm-88,40a8,8,0,0,0,8-8V104a8,8,0,0,0-11.58-7.16l-16,8a8,8,0,1,0,7.16,14.31l4.42-2.21V152A8,8,0,0,0,136,160Z"</ID>
+    <ID>MaxLineLength:PhosphorData.kt$PhosphorData$"restore" to "M184,64H40a8,8,0,0,0-8,8V216a8,8,0,0,0,8,8H184a8,8,0,0,0,8-8V72A8,8,0,0,0,184,64Zm-8,144H48V80H176ZM224,40V184a8,8,0,0,1-16,0V48H72a8,8,0,0,1,0-16H216A8,8,0,0,1,224,40Z"</ID>
+    <ID>MaxLineLength:PhosphorData.kt$PhosphorData$"restore" to "M192,72V216a8,8,0,0,1-8,8H40a8,8,0,0,1-8-8V72a8,8,0,0,1,8-8H184A8,8,0,0,1,192,72Zm24-40H72a8,8,0,0,0,0,16H208V184a8,8,0,0,0,16,0V40A8,8,0,0,0,216,32Z"</ID>
+    <ID>MaxLineLength:PhosphorData.kt$PhosphorData$"robot" to "M200,48H136V16a8,8,0,0,0-16,0V48H56A32,32,0,0,0,24,80V192a32,32,0,0,0,32,32H200a32,32,0,0,0,32-32V80A32,32,0,0,0,200,48ZM172,96a12,12,0,1,1-12,12A12,12,0,0,1,172,96ZM96,184H80a16,16,0,0,1,0-32H96ZM84,120a12,12,0,1,1,12-12A12,12,0,0,1,84,120Zm60,64H112V152h32Zm32,0H160V152h16a16,16,0,0,1,0,32Z"</ID>
+    <ID>MaxLineLength:PhosphorData.kt$PhosphorData$"robot" to "M200,48H136V16a8,8,0,0,0-16,0V48H56A32,32,0,0,0,24,80V192a32,32,0,0,0,32,32H200a32,32,0,0,0,32-32V80A32,32,0,0,0,200,48Zm16,144a16,16,0,0,1-16,16H56a16,16,0,0,1-16-16V80A16,16,0,0,1,56,64H200a16,16,0,0,1,16,16Zm-52-56H92a28,28,0,0,0,0,56h72a28,28,0,0,0,0-56Zm-24,16v24H116V152ZM80,164a12,12,0,0,1,12-12h8v24H92A12,12,0,0,1,80,164Zm84,12h-8V152h8a12,12,0,0,1,0,24ZM72,108a12,12,0,1,1,12,12A12,12,0,0,1,72,108Zm88,0a12,12,0,1,1,12,12A12,12,0,0,1,160,108Z"</ID>
+    <ID>MaxLineLength:PhosphorData.kt$PhosphorData$"rooms" to "M117.25,157.92a60,60,0,1,0-66.5,0A95.83,95.83,0,0,0,3.53,195.63a8,8,0,1,0,13.4,8.74,80,80,0,0,1,134.14,0,8,8,0,0,0,13.4-8.74A95.83,95.83,0,0,0,117.25,157.92ZM40,108a44,44,0,1,1,44,44A44.05,44.05,0,0,1,40,108Zm210.14,98.7a8,8,0,0,1-11.07-2.33A79.83,79.83,0,0,0,172,168a8,8,0,0,1,0-16,44,44,0,1,0-16.34-84.87,8,8,0,1,1-5.94-14.85,60,60,0,0,1,55.53,105.64,95.83,95.83,0,0,1,47.22,37.71A8,8,0,0,1,250.14,206.7Z"</ID>
+    <ID>MaxLineLength:PhosphorData.kt$PhosphorData$"rooms" to "M164.47,195.63a8,8,0,0,1-6.7,12.37H10.23a8,8,0,0,1-6.7-12.37,95.83,95.83,0,0,1,47.22-37.71,60,60,0,1,1,66.5,0A95.83,95.83,0,0,1,164.47,195.63Zm87.91-.15a95.87,95.87,0,0,0-47.13-37.56A60,60,0,0,0,144.7,54.59a4,4,0,0,0-1.33,6A75.83,75.83,0,0,1,147,150.53a4,4,0,0,0,1.07,5.53,112.32,112.32,0,0,1,29.85,30.83,23.92,23.92,0,0,1,3.65,16.47,4,4,0,0,0,3.95,4.64h60.3a8,8,0,0,0,7.73-5.93A8.22,8.22,0,0,0,252.38,195.48Z"</ID>
+    <ID>MaxLineLength:PhosphorData.kt$PhosphorData$"search" to "M168,112a56,56,0,1,1-56-56A56,56,0,0,1,168,112Zm61.66,117.66a8,8,0,0,1-11.32,0l-50.06-50.07a88,88,0,1,1,11.32-11.31l50.06,50.06A8,8,0,0,1,229.66,229.66ZM112,184a72,72,0,1,0-72-72A72.08,72.08,0,0,0,112,184Z"</ID>
+    <ID>MaxLineLength:PhosphorData.kt$PhosphorData$"search" to "M229.66,218.34l-50.07-50.06a88.11,88.11,0,1,0-11.31,11.31l50.06,50.07a8,8,0,0,0,11.32-11.32ZM40,112a72,72,0,1,1,72,72A72.08,72.08,0,0,1,40,112Z"</ID>
+    <ID>MaxLineLength:PhosphorData.kt$PhosphorData$"settings" to "M128,80a48,48,0,1,0,48,48A48.05,48.05,0,0,0,128,80Zm0,80a32,32,0,1,1,32-32A32,32,0,0,1,128,160Zm88-29.84q.06-2.16,0-4.32l14.92-18.64a8,8,0,0,0,1.48-7.06,107.21,107.21,0,0,0-10.88-26.25,8,8,0,0,0-6-3.93l-23.72-2.64q-1.48-1.56-3-3L186,40.54a8,8,0,0,0-3.94-6,107.71,107.71,0,0,0-26.25-10.87,8,8,0,0,0-7.06,1.49L130.16,40Q128,40,125.84,40L107.2,25.11a8,8,0,0,0-7.06-1.48A107.6,107.6,0,0,0,73.89,34.51a8,8,0,0,0-3.93,6L67.32,64.27q-1.56,1.49-3,3L40.54,70a8,8,0,0,0-6,3.94,107.71,107.71,0,0,0-10.87,26.25,8,8,0,0,0,1.49,7.06L40,125.84Q40,128,40,130.16L25.11,148.8a8,8,0,0,0-1.48,7.06,107.21,107.21,0,0,0,10.88,26.25,8,8,0,0,0,6,3.93l23.72,2.64q1.49,1.56,3,3L70,215.46a8,8,0,0,0,3.94,6,107.71,107.71,0,0,0,26.25,10.87,8,8,0,0,0,7.06-1.49L125.84,216q2.16.06,4.32,0l18.64,14.92a8,8,0,0,0,7.06,1.48,107.21,107.21,0,0,0,26.25-10.88,8,8,0,0,0,3.93-6l2.64-23.72q1.56-1.48,3-3L215.46,186a8,8,0,0,0,6-3.94,107.71,107.71,0,0,0,10.87-26.25,8,8,0,0,0-1.49-7.06Zm-16.1-6.5a73.93,73.93,0,0,1,0,8.68,8,8,0,0,0,1.74,5.48l14.19,17.73a91.57,91.57,0,0,1-6.23,15L187,173.11a8,8,0,0,0-5.1,2.64,74.11,74.11,0,0,1-6.14,6.14,8,8,0,0,0-2.64,5.1l-2.51,22.58a91.32,91.32,0,0,1-15,6.23l-17.74-14.19a8,8,0,0,0-5-1.75h-.48a73.93,73.93,0,0,1-8.68,0,8,8,0,0,0-5.48,1.74L100.45,215.8a91.57,91.57,0,0,1-15-6.23L82.89,187a8,8,0,0,0-2.64-5.1,74.11,74.11,0,0,1-6.14-6.14,8,8,0,0,0-5.1-2.64L46.43,170.6a91.32,91.32,0,0,1-6.23-15l14.19-17.74a8,8,0,0,0,1.74-5.48,73.93,73.93,0,0,1,0-8.68,8,8,0,0,0-1.74-5.48L40.2,100.45a91.57,91.57,0,0,1,6.23-15L69,82.89a8,8,0,0,0,5.1-2.64,74.11,74.11,0,0,1,6.14-6.14A8,8,0,0,0,82.89,69L85.4,46.43a91.32,91.32,0,0,1,15-6.23l17.74,14.19a8,8,0,0,0,5.48,1.74,73.93,73.93,0,0,1,8.68,0,8,8,0,0,0,5.48-1.74L155.55,40.2a91.57,91.57,0,0,1,15,6.23L173.11,69a8,8,0,0,0,2.64,5.1,74.11,74.11,0,0,1,6.14,6.14,8,8,0,0,0,5.1,2.64l22.58,2.51a91.32,91.32,0,0,1,6.23,15l-14.19,17.74A8,8,0,0,0,199.87,123.66Z"</ID>
+    <ID>MaxLineLength:PhosphorData.kt$PhosphorData$"settings" to "M216,130.16q.06-2.16,0-4.32l14.92-18.64a8,8,0,0,0,1.48-7.06,107.6,107.6,0,0,0-10.88-26.25,8,8,0,0,0-6-3.93l-23.72-2.64q-1.48-1.56-3-3L186,40.54a8,8,0,0,0-3.94-6,107.29,107.29,0,0,0-26.25-10.86,8,8,0,0,0-7.06,1.48L130.16,40Q128,40,125.84,40L107.2,25.11a8,8,0,0,0-7.06-1.48A107.6,107.6,0,0,0,73.89,34.51a8,8,0,0,0-3.93,6L67.32,64.27q-1.56,1.49-3,3L40.54,70a8,8,0,0,0-6,3.94,107.71,107.71,0,0,0-10.87,26.25,8,8,0,0,0,1.49,7.06L40,125.84Q40,128,40,130.16L25.11,148.8a8,8,0,0,0-1.48,7.06,107.6,107.6,0,0,0,10.88,26.25,8,8,0,0,0,6,3.93l23.72,2.64q1.49,1.56,3,3L70,215.46a8,8,0,0,0,3.94,6,107.71,107.71,0,0,0,26.25,10.87,8,8,0,0,0,7.06-1.49L125.84,216q2.16.06,4.32,0l18.64,14.92a8,8,0,0,0,7.06,1.48,107.21,107.21,0,0,0,26.25-10.88,8,8,0,0,0,3.93-6l2.64-23.72q1.56-1.48,3-3L215.46,186a8,8,0,0,0,6-3.94,107.71,107.71,0,0,0,10.87-26.25,8,8,0,0,0-1.49-7.06ZM128,168a40,40,0,1,1,40-40A40,40,0,0,1,128,168Z"</ID>
+    <ID>MaxLineLength:PhosphorData.kt$PhosphorData$"shield" to "M208,40H48A16,16,0,0,0,32,56v56c0,52.72,25.52,84.67,46.93,102.19,23.06,18.86,46,25.27,47,25.53a8,8,0,0,0,4.2,0c1-.26,23.91-6.67,47-25.53C198.48,196.67,224,164.72,224,112V56A16,16,0,0,0,208,40Zm0,72c0,37.07-13.66,67.16-40.6,89.42A129.3,129.3,0,0,1,128,223.62a128.25,128.25,0,0,1-38.92-21.81C61.82,179.51,48,149.3,48,112l0-56,160,0Z"</ID>
+    <ID>MaxLineLength:PhosphorData.kt$PhosphorData$"shield" to "M224,56v56c0,52.72-25.52,84.67-46.93,102.19-23.06,18.86-46,25.27-47,25.53a8,8,0,0,1-4.2,0c-1-.26-23.91-6.67-47-25.53C57.52,196.67,32,164.72,32,112V56A16,16,0,0,1,48,40H208A16,16,0,0,1,224,56Z"</ID>
+    <ID>MaxLineLength:PhosphorData.kt$PhosphorData$"shuffle" to "M237.66,178.34a8,8,0,0,1,0,11.32l-24,24A8,8,0,0,1,200,208V192a72.15,72.15,0,0,1-57.65-30.14l-41.72-58.4A56.1,56.1,0,0,0,55.06,80H32a8,8,0,0,1,0-16H55.06a72.12,72.12,0,0,1,58.59,30.15l41.72,58.4A56.08,56.08,0,0,0,200,176V160a8,8,0,0,1,13.66-5.66ZM143,107a8,8,0,0,0,11.16-1.86l1.2-1.67A56.08,56.08,0,0,1,200,80V96a8,8,0,0,0,13.66,5.66l24-24a8,8,0,0,0,0-11.32l-24-24A8,8,0,0,0,200,48V64a72.15,72.15,0,0,0-57.65,30.14l-1.2,1.67A8,8,0,0,0,143,107Zm-30,42a8,8,0,0,0-11.16,1.86l-1.2,1.67A56.1,56.1,0,0,1,55.06,176H32a8,8,0,0,0,0,16H55.06a72.12,72.12,0,0,0,58.59-30.15l1.2-1.67A8,8,0,0,0,113,149Z"</ID>
+    <ID>MaxLineLength:PhosphorData.kt$PhosphorData$"shuffle" to "M237.66,178.34a8,8,0,0,1,0,11.32l-24,24a8,8,0,0,1-11.32-11.32L212.69,192H200.94a72.12,72.12,0,0,1-58.59-30.15l-41.72-58.4A56.1,56.1,0,0,0,55.06,80H32a8,8,0,0,1,0-16H55.06a72.12,72.12,0,0,1,58.59,30.15l41.72,58.4A56.1,56.1,0,0,0,200.94,176h11.75l-10.35-10.34a8,8,0,0,1,11.32-11.32ZM143,107a8,8,0,0,0,11.16-1.86l1.2-1.67A56.1,56.1,0,0,1,200.94,80h11.75L202.34,90.34a8,8,0,0,0,11.32,11.32l24-24a8,8,0,0,0,0-11.32l-24-24a8,8,0,0,0-11.32,11.32L212.69,64H200.94a72.12,72.12,0,0,0-58.59,30.15l-1.2,1.67A8,8,0,0,0,143,107Zm-30,42a8,8,0,0,0-11.16,1.86l-1.2,1.67A56.1,56.1,0,0,1,55.06,176H32a8,8,0,0,0,0,16H55.06a72.12,72.12,0,0,0,58.59-30.15l1.2-1.67A8,8,0,0,0,113,149Z"</ID>
+    <ID>MaxLineLength:PhosphorData.kt$PhosphorData$"signin" to "M141.66,133.66l-40,40A8,8,0,0,1,88,168V136H24a8,8,0,0,1,0-16H88V88a8,8,0,0,1,13.66-5.66l40,40A8,8,0,0,1,141.66,133.66ZM200,32H136a8,8,0,0,0,0,16h56V208H136a8,8,0,0,0,0,16h64a8,8,0,0,0,8-8V40A8,8,0,0,0,200,32Z"</ID>
+    <ID>MaxLineLength:PhosphorData.kt$PhosphorData$"signin" to "M141.66,133.66l-40,40a8,8,0,0,1-11.32-11.32L116.69,136H24a8,8,0,0,1,0-16h92.69L90.34,93.66a8,8,0,0,1,11.32-11.32l40,40A8,8,0,0,1,141.66,133.66ZM200,32H136a8,8,0,0,0,0,16h56V208H136a8,8,0,0,0,0,16h64a8,8,0,0,0,8-8V40A8,8,0,0,0,200,32Z"</ID>
+    <ID>MaxLineLength:PhosphorData.kt$PhosphorData$"sliders" to "M32,80a8,8,0,0,1,8-8H77.17a28,28,0,0,1,53.66,0H216a8,8,0,0,1,0,16H130.83a28,28,0,0,1-53.66,0H40A8,8,0,0,1,32,80Zm184,88H194.83a28,28,0,0,0-53.66,0H40a8,8,0,0,0,0,16H141.17a28,28,0,0,0,53.66,0H216a8,8,0,0,0,0-16Z"</ID>
+    <ID>MaxLineLength:PhosphorData.kt$PhosphorData$"sliders" to "M40,88H73a32,32,0,0,0,62,0h81a8,8,0,0,0,0-16H135a32,32,0,0,0-62,0H40a8,8,0,0,0,0,16Zm64-24A16,16,0,1,1,88,80,16,16,0,0,1,104,64ZM216,168H199a32,32,0,0,0-62,0H40a8,8,0,0,0,0,16h97a32,32,0,0,0,62,0h17a8,8,0,0,0,0-16Zm-48,24a16,16,0,1,1,16-16A16,16,0,0,1,168,192Z"</ID>
+    <ID>MaxLineLength:PhosphorData.kt$PhosphorData$"sort" to "M128,128a8,8,0,0,1-8,8H48a8,8,0,0,1,0-16h72A8,8,0,0,1,128,128ZM48,72H184a8,8,0,0,0,0-16H48a8,8,0,0,0,0,16Zm56,112H48a8,8,0,0,0,0,16h56a8,8,0,0,0,0-16Zm125.66-21.66a8,8,0,0,0-11.32,0L192,188.69V112a8,8,0,0,0-16,0v76.69l-26.34-26.35a8,8,0,0,0-11.32,11.32l40,40a8,8,0,0,0,11.32,0l40-40A8,8,0,0,0,229.66,162.34Z"</ID>
+    <ID>MaxLineLength:PhosphorData.kt$PhosphorData$"sort" to "M208,32H48A16,16,0,0,0,32,48V208a16,16,0,0,0,16,16H208a16,16,0,0,0,16-16V48A16,16,0,0,0,208,32ZM72,72h96a8,8,0,0,1,0,16H72a8,8,0,0,1,0-16Zm40,112H72a8,8,0,0,1,0-16h40a8,8,0,0,1,0,16Zm8-48H72a8,8,0,0,1,0-16h48a8,8,0,0,1,0,16Zm77.66,29.66-24,24a8,8,0,0,1-11.32,0l-24-24a8,8,0,0,1,11.32-11.32L160,164.69V120a8,8,0,0,1,16,0v44.69l10.34-10.35a8,8,0,0,1,11.32,11.32Z"</ID>
+    <ID>MaxLineLength:PhosphorData.kt$PhosphorData$"stampCheck" to "M225.86,102.82c-3.77-3.94-7.67-8-9.14-11.57-1.36-3.27-1.44-8.69-1.52-13.94-.15-9.76-.31-20.82-8-28.51s-18.75-7.85-28.51-8c-5.25-.08-10.67-.16-13.94-1.52-3.56-1.47-7.63-5.37-11.57-9.14C146.28,23.51,138.44,16,128,16s-18.27,7.51-25.18,14.14c-3.94,3.77-8,7.67-11.57,9.14C88,40.64,82.56,40.72,77.31,40.8c-9.76.15-20.82.31-28.51,8S41,67.55,40.8,77.31c-.08,5.25-.16,10.67-1.52,13.94-1.47,3.56-5.37,7.63-9.14,11.57C23.51,109.72,16,117.56,16,128s7.51,18.27,14.14,25.18c3.77,3.94,7.67,8,9.14,11.57,1.36,3.27,1.44,8.69,1.52,13.94.15,9.76.31,20.82,8,28.51s18.75,7.85,28.51,8c5.25.08,10.67.16,13.94,1.52,3.56,1.47,7.63,5.37,11.57,9.14C109.72,232.49,117.56,240,128,240s18.27-7.51,25.18-14.14c3.94-3.77,8-7.67,11.57-9.14,3.27-1.36,8.69-1.44,13.94-1.52,9.76-.15,20.82-.31,28.51-8s7.85-18.75,8-28.51c.08-5.25.16-10.67,1.52-13.94,1.47-3.56,5.37-7.63,9.14-11.57C232.49,146.28,240,138.44,240,128S232.49,109.73,225.86,102.82Zm-11.55,39.29c-4.79,5-9.75,10.17-12.38,16.52-2.52,6.1-2.63,13.07-2.73,19.82-.1,7-.21,14.33-3.32,17.43s-10.39,3.22-17.43,3.32c-6.75.1-13.72.21-19.82,2.73-6.35,2.63-11.52,7.59-16.52,12.38S132,224,128,224s-9.15-4.92-14.11-9.69-10.17-9.75-16.52-12.38c-6.1-2.52-13.07-2.63-19.82-2.73-7-.1-14.33-.21-17.43-3.32s-3.22-10.39-3.32-17.43c-.1-6.75-.21-13.72-2.73-19.82-2.63-6.35-7.59-11.52-12.38-16.52S32,132,32,128s4.92-9.15,9.69-14.11,9.75-10.17,12.38-16.52c2.52-6.1,2.63-13.07,2.73-19.82.1-7,.21-14.33,3.32-17.43S70.51,56.9,77.55,56.8c6.75-.1,13.72-.21,19.82-2.73,6.35-2.63,11.52-7.59,16.52-12.38S124,32,128,32s9.15,4.92,14.11,9.69,10.17,9.75,16.52,12.38c6.1,2.52,13.07,2.63,19.82,2.73,7,.1,14.33.21,17.43,3.32s3.22,10.39,3.32,17.43c.1,6.75.21,13.72,2.73,19.82,2.63,6.35,7.59,11.52,12.38,16.52S224,124,224,128,219.08,137.15,214.31,142.11ZM173.66,98.34a8,8,0,0,1,0,11.32l-56,56a8,8,0,0,1-11.32,0l-24-24a8,8,0,0,1,11.32-11.32L112,148.69l50.34-50.35A8,8,0,0,1,173.66,98.34Z"</ID>
+    <ID>MaxLineLength:PhosphorData.kt$PhosphorData$"stampCheck" to "M225.86,102.82c-3.77-3.94-7.67-8-9.14-11.57-1.36-3.27-1.44-8.69-1.52-13.94-.15-9.76-.31-20.82-8-28.51s-18.75-7.85-28.51-8c-5.25-.08-10.67-.16-13.94-1.52-3.56-1.47-7.63-5.37-11.57-9.14C146.28,23.51,138.44,16,128,16s-18.27,7.51-25.18,14.14c-3.94,3.77-8,7.67-11.57,9.14C88,40.64,82.56,40.72,77.31,40.8c-9.76.15-20.82.31-28.51,8S41,67.55,40.8,77.31c-.08,5.25-.16,10.67-1.52,13.94-1.47,3.56-5.37,7.63-9.14,11.57C23.51,109.72,16,117.56,16,128s7.51,18.27,14.14,25.18c3.77,3.94,7.67,8,9.14,11.57,1.36,3.27,1.44,8.69,1.52,13.94.15,9.76.31,20.82,8,28.51s18.75,7.85,28.51,8c5.25.08,10.67.16,13.94,1.52,3.56,1.47,7.63,5.37,11.57,9.14C109.72,232.49,117.56,240,128,240s18.27-7.51,25.18-14.14c3.94-3.77,8-7.67,11.57-9.14,3.27-1.36,8.69-1.44,13.94-1.52,9.76-.15,20.82-.31,28.51-8s7.85-18.75,8-28.51c.08-5.25.16-10.67,1.52-13.94,1.47-3.56,5.37-7.63,9.14-11.57C232.49,146.28,240,138.44,240,128S232.49,109.73,225.86,102.82Zm-52.2,6.84-56,56a8,8,0,0,1-11.32,0l-24-24a8,8,0,0,1,11.32-11.32L112,148.69l50.34-50.35a8,8,0,0,1,11.32,11.32Z"</ID>
+    <ID>MaxLineLength:PhosphorData.kt$PhosphorData$"stampCross" to "M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm37.66,130.34a8,8,0,0,1-11.32,11.32L128,139.31l-26.34,26.35a8,8,0,0,1-11.32-11.32L116.69,128,90.34,101.66a8,8,0,0,1,11.32-11.32L128,116.69l26.34-26.35a8,8,0,0,1,11.32,11.32L139.31,128Z"</ID>
+    <ID>MaxLineLength:PhosphorData.kt$PhosphorData$"stampCross" to "M165.66,101.66,139.31,128l26.35,26.34a8,8,0,0,1-11.32,11.32L128,139.31l-26.34,26.35a8,8,0,0,1-11.32-11.32L116.69,128,90.34,101.66a8,8,0,0,1,11.32-11.32L128,116.69l26.34-26.35a8,8,0,0,1,11.32,11.32ZM232,128A104,104,0,1,1,128,24,104.11,104.11,0,0,1,232,128Zm-16,0a88,88,0,1,0-88,88A88.1,88.1,0,0,0,216,128Z"</ID>
+    <ID>MaxLineLength:PhosphorData.kt$PhosphorData$"stampQuestion" to "M225.86,102.82c-3.77-3.94-7.67-8-9.14-11.57-1.36-3.27-1.44-8.69-1.52-13.94-.15-9.76-.31-20.82-8-28.51s-18.75-7.85-28.51-8c-5.25-.08-10.67-.16-13.94-1.52-3.56-1.47-7.63-5.37-11.57-9.14C146.28,23.51,138.44,16,128,16s-18.27,7.51-25.18,14.14c-3.94,3.77-8,7.67-11.57,9.14C88,40.64,82.56,40.72,77.31,40.8c-9.76.15-20.82.31-28.51,8S41,67.55,40.8,77.31c-.08,5.25-.16,10.67-1.52,13.94-1.47,3.56-5.37,7.63-9.14,11.57C23.51,109.72,16,117.56,16,128s7.51,18.27,14.14,25.18c3.77,3.94,7.67,8,9.14,11.57,1.36,3.27,1.44,8.69,1.52,13.94.15,9.76.31,20.82,8,28.51s18.75,7.85,28.51,8c5.25.08,10.67.16,13.94,1.52,3.56,1.47,7.63,5.37,11.57,9.14C109.72,232.49,117.56,240,128,240s18.27-7.51,25.18-14.14c3.94-3.77,8-7.67,11.57-9.14,3.27-1.36,8.69-1.44,13.94-1.52,9.76-.15,20.82-.31,28.51-8s7.85-18.75,8-28.51c.08-5.25.16-10.67,1.52-13.94,1.47-3.56,5.37-7.63,9.14-11.57C232.49,146.28,240,138.44,240,128S232.49,109.73,225.86,102.82ZM128,192a12,12,0,1,1,12-12A12,12,0,0,1,128,192Zm8-48.72V144a8,8,0,0,1-16,0v-8a8,8,0,0,1,8-8c13.23,0,24-9,24-20s-10.77-20-24-20-24,9-24,20v4a8,8,0,0,1-16,0v-4c0-19.85,17.94-36,40-36s40,16.15,40,36C168,125.38,154.24,139.93,136,143.28Z"</ID>
+    <ID>MaxLineLength:PhosphorData.kt$PhosphorData$"stampQuestion" to "M225.86,102.82c-3.77-3.94-7.67-8-9.14-11.57-1.36-3.27-1.44-8.69-1.52-13.94-.15-9.76-.31-20.82-8-28.51s-18.75-7.85-28.51-8c-5.25-.08-10.67-.16-13.94-1.52-3.56-1.47-7.63-5.37-11.57-9.14C146.28,23.51,138.44,16,128,16s-18.27,7.51-25.18,14.14c-3.94,3.77-8,7.67-11.57,9.14C88,40.64,82.56,40.72,77.31,40.8c-9.76.15-20.82.31-28.51,8S41,67.55,40.8,77.31c-.08,5.25-.16,10.67-1.52,13.94-1.47,3.56-5.37,7.63-9.14,11.57C23.51,109.72,16,117.56,16,128s7.51,18.27,14.14,25.18c3.77,3.94,7.67,8,9.14,11.57,1.36,3.27,1.44,8.69,1.52,13.94.15,9.76.31,20.82,8,28.51s18.75,7.85,28.51,8c5.25.08,10.67.16,13.94,1.52,3.56,1.47,7.63,5.37,11.57,9.14C109.72,232.49,117.56,240,128,240s18.27-7.51,25.18-14.14c3.94-3.77,8-7.67,11.57-9.14,3.27-1.36,8.69-1.44,13.94-1.52,9.76-.15,20.82-.31,28.51-8s7.85-18.75,8-28.51c.08-5.25.16-10.67,1.52-13.94,1.47-3.56,5.37-7.63,9.14-11.57C232.49,146.28,240,138.44,240,128S232.49,109.73,225.86,102.82Zm-11.55,39.29c-4.79,5-9.75,10.17-12.38,16.52-2.52,6.1-2.63,13.07-2.73,19.82-.1,7-.21,14.33-3.32,17.43s-10.39,3.22-17.43,3.32c-6.75.1-13.72.21-19.82,2.73-6.35,2.63-11.52,7.59-16.52,12.38S132,224,128,224s-9.15-4.92-14.11-9.69-10.17-9.75-16.52-12.38c-6.1-2.52-13.07-2.63-19.82-2.73-7-.1-14.33-.21-17.43-3.32s-3.22-10.39-3.32-17.43c-.1-6.75-.21-13.72-2.73-19.82-2.63-6.35-7.59-11.52-12.38-16.52S32,132,32,128s4.92-9.15,9.69-14.11,9.75-10.17,12.38-16.52c2.52-6.1,2.63-13.07,2.73-19.82.1-7,.21-14.33,3.32-17.43S70.51,56.9,77.55,56.8c6.75-.1,13.72-.21,19.82-2.73,6.35-2.63,11.52-7.59,16.52-12.38S124,32,128,32s9.15,4.92,14.11,9.69,10.17,9.75,16.52,12.38c6.1,2.52,13.07,2.63,19.82,2.73,7,.1,14.33.21,17.43,3.32s3.22,10.39,3.32,17.43c.1,6.75.21,13.72,2.73,19.82,2.63,6.35,7.59,11.52,12.38,16.52S224,124,224,128,219.08,137.15,214.31,142.11ZM140,180a12,12,0,1,1-12-12A12,12,0,0,1,140,180Zm28-72c0,17.38-13.76,31.93-32,35.28V144a8,8,0,0,1-16,0v-8a8,8,0,0,1,8-8c13.23,0,24-9,24-20s-10.77-20-24-20-24,9-24,20v4a8,8,0,0,1-16,0v-4c0-19.85,17.94-36,40-36S168,88.15,168,108Z"</ID>
+    <ID>MaxLineLength:PhosphorData.kt$PhosphorData$"star" to "M234.29,114.85l-45,38.83L203,211.75a16.4,16.4,0,0,1-24.5,17.82L128,198.49,77.47,229.57A16.4,16.4,0,0,1,53,211.75l13.76-58.07-45-38.83A16.46,16.46,0,0,1,31.08,86l59-4.76,22.76-55.08a16.36,16.36,0,0,1,30.27,0l22.75,55.08,59,4.76a16.46,16.46,0,0,1,9.37,28.86Z"</ID>
+    <ID>MaxLineLength:PhosphorData.kt$PhosphorData$"star" to "M239.18,97.26A16.38,16.38,0,0,0,224.92,86l-59-4.76L143.14,26.15a16.36,16.36,0,0,0-30.27,0L90.11,81.23,31.08,86a16.46,16.46,0,0,0-9.37,28.86l45,38.83L53,211.75a16.38,16.38,0,0,0,24.5,17.82L128,198.49l50.53,31.08A16.4,16.4,0,0,0,203,211.75l-13.76-58.07,45-38.83A16.43,16.43,0,0,0,239.18,97.26Zm-15.34,5.47-48.7,42a8,8,0,0,0-2.56,7.91l14.88,62.8a.37.37,0,0,1-.17.48c-.18.14-.23.11-.38,0l-54.72-33.65a8,8,0,0,0-8.38,0L69.09,215.94c-.15.09-.19.12-.38,0a.37.37,0,0,1-.17-.48l14.88-62.8a8,8,0,0,0-2.56-7.91l-48.7-42c-.12-.1-.23-.19-.13-.5s.18-.27.33-.29l63.92-5.16A8,8,0,0,0,103,91.86l24.62-59.61c.08-.17.11-.25.35-.25s.27.08.35.25L153,91.86a8,8,0,0,0,6.75,4.92l63.92,5.16c.15,0,.24,0,.33.29S224,102.63,223.84,102.73Z"</ID>
+    <ID>MaxLineLength:PhosphorData.kt$PhosphorData$"sticker" to "M168,32H88A56.06,56.06,0,0,0,32,88v80a56.06,56.06,0,0,0,56,56h48a8.07,8.07,0,0,0,2.53-.41c26.23-8.75,76.31-58.83,85.06-85.06A8.07,8.07,0,0,0,224,136V88A56.06,56.06,0,0,0,168,32ZM136,207.42V176a40,40,0,0,1,40-40h31.42C198.16,157.55,157.55,198.16,136,207.42Z"</ID>
+    <ID>MaxLineLength:PhosphorData.kt$PhosphorData$"sticker" to "M168,32H88A56.06,56.06,0,0,0,32,88v80a56.06,56.06,0,0,0,56,56h48a8.07,8.07,0,0,0,2.53-.41c26.23-8.75,76.31-58.83,85.06-85.06A8.07,8.07,0,0,0,224,136V88A56.06,56.06,0,0,0,168,32ZM48,168V88A40,40,0,0,1,88,48h80a40,40,0,0,1,40,40v40H184a56.06,56.06,0,0,0-56,56v24H88A40,40,0,0,1,48,168Zm96,35.14V184a40,40,0,0,1,40-40h19.14C191,163.5,163.5,191,144,203.14Z"</ID>
+    <ID>MaxLineLength:PhosphorData.kt$PhosphorData$"text" to "M208,32H48A16,16,0,0,0,32,48V208a16,16,0,0,0,16,16H208a16,16,0,0,0,16-16V48A16,16,0,0,0,208,32ZM184,96a8,8,0,0,1-16,0V88H136v88h12a8,8,0,0,1,0,16H108a8,8,0,0,1,0-16h12V88H88v8a8,8,0,0,1-16,0V80a8,8,0,0,1,8-8h96a8,8,0,0,1,8,8Z"</ID>
+    <ID>MaxLineLength:PhosphorData.kt$PhosphorData$"trash" to "M216,48H176V40a24,24,0,0,0-24-24H104A24,24,0,0,0,80,40v8H40a8,8,0,0,0,0,16h8V208a16,16,0,0,0,16,16H192a16,16,0,0,0,16-16V64h8a8,8,0,0,0,0-16ZM112,168a8,8,0,0,1-16,0V104a8,8,0,0,1,16,0Zm48,0a8,8,0,0,1-16,0V104a8,8,0,0,1,16,0Zm0-120H96V40a8,8,0,0,1,8-8h48a8,8,0,0,1,8,8Z"</ID>
+    <ID>MaxLineLength:PhosphorData.kt$PhosphorData$"trash" to "M216,48H176V40a24,24,0,0,0-24-24H104A24,24,0,0,0,80,40v8H40a8,8,0,0,0,0,16h8V208a16,16,0,0,0,16,16H192a16,16,0,0,0,16-16V64h8a8,8,0,0,0,0-16ZM96,40a8,8,0,0,1,8-8h48a8,8,0,0,1,8,8v8H96Zm96,168H64V64H192ZM112,104v64a8,8,0,0,1-16,0V104a8,8,0,0,1,16,0Zm48,0v64a8,8,0,0,1-16,0V104a8,8,0,0,1,16,0Z"</ID>
+    <ID>MaxLineLength:PhosphorData.kt$PhosphorData$"undo" to "M224,128a96,96,0,0,1-94.71,96H128A95.38,95.38,0,0,1,62.1,197.8a8,8,0,0,1,11-11.63A80,80,0,1,0,71.43,71.39a3.07,3.07,0,0,1-.26.25L44.59,96H72a8,8,0,0,1,0,16H24a8,8,0,0,1-8-8V56a8,8,0,0,1,16,0V85.8L60.25,60A96,96,0,0,1,224,128Z"</ID>
+    <ID>MaxLineLength:PhosphorData.kt$PhosphorData$"undo" to "M224,128a96,96,0,0,1-94.71,96H128A95.38,95.38,0,0,1,62.1,197.8a8,8,0,0,1,11-11.63A80,80,0,1,0,71.43,71.39a3.07,3.07,0,0,1-.26.25L60.63,81.29l17,17A8,8,0,0,1,72,112H24a8,8,0,0,1-8-8V56A8,8,0,0,1,29.66,50.3L49.31,70,60.25,60A96,96,0,0,1,224,128Z"</ID>
+    <ID>MaxLineLength:PhosphorData.kt$PhosphorData$"user" to "M230.92,212c-15.23-26.33-38.7-45.21-66.09-54.16a72,72,0,1,0-73.66,0C63.78,166.78,40.31,185.66,25.08,212a8,8,0,1,0,13.85,8c18.84-32.56,52.14-52,89.07-52s70.23,19.44,89.07,52a8,8,0,1,0,13.85-8ZM72,96a56,56,0,1,1,56,56A56.06,56.06,0,0,1,72,96Z"</ID>
+    <ID>MaxLineLength:PhosphorData.kt$PhosphorData$"user" to "M230.93,220a8,8,0,0,1-6.93,4H32a8,8,0,0,1-6.92-12c15.23-26.33,38.7-45.21,66.09-54.16a72,72,0,1,1,73.66,0c27.39,8.95,50.86,27.83,66.09,54.16A8,8,0,0,1,230.93,220Z"</ID>
+    <ID>MaxLineLength:PhosphorData.kt$PhosphorData$"video" to "M192,72V184a16,16,0,0,1-16,16H32a16,16,0,0,1-16-16V72A16,16,0,0,1,32,56H176A16,16,0,0,1,192,72Zm58,.25a8.23,8.23,0,0,0-6.63,1.22L209.78,95.86A4,4,0,0,0,208,99.19v57.62a4,4,0,0,0,1.78,3.33l33.78,22.52a8,8,0,0,0,8.58.19,8.33,8.33,0,0,0,3.86-7.17V80A8,8,0,0,0,250,72.25Z"</ID>
+    <ID>MaxLineLength:PhosphorData.kt$PhosphorData$"video" to "M251.77,73a8,8,0,0,0-8.21.39L208,97.05V72a16,16,0,0,0-16-16H32A16,16,0,0,0,16,72V184a16,16,0,0,0,16,16H192a16,16,0,0,0,16-16V159l35.56,23.71A8,8,0,0,0,248,184a8,8,0,0,0,8-8V80A8,8,0,0,0,251.77,73ZM192,184H32V72H192V184Zm48-22.95-32-21.33V116.28L240,95Z"</ID>
+    <ID>MaxLineLength:PhosphorData.kt$PhosphorData$"volume" to "M155.51,24.81a8,8,0,0,0-8.42.88L77.25,80H32A16,16,0,0,0,16,96v64a16,16,0,0,0,16,16H77.25l69.84,54.31A8,8,0,0,0,160,224V32A8,8,0,0,0,155.51,24.81ZM32,96H72v64H32ZM144,207.64,88,164.09V91.91l56-43.55Zm54-106.08a40,40,0,0,1,0,52.88,8,8,0,0,1-12-10.58,24,24,0,0,0,0-31.72,8,8,0,0,1,12-10.58ZM248,128a79.9,79.9,0,0,1-20.37,53.34,8,8,0,0,1-11.92-10.67,64,64,0,0,0,0-85.33,8,8,0,1,1,11.92-10.67A79.83,79.83,0,0,1,248,128Z"</ID>
+    <ID>MaxLineLength:PhosphorData.kt$PhosphorData$"volume" to "M160,32.25V223.69a8.29,8.29,0,0,1-3.91,7.18,8,8,0,0,1-9-.56l-65.57-51A4,4,0,0,1,80,176.16V79.84a4,4,0,0,1,1.55-3.15l65.57-51a8,8,0,0,1,10,.16A8.27,8.27,0,0,1,160,32.25ZM60,80H32A16,16,0,0,0,16,96v64a16,16,0,0,0,16,16H60a4,4,0,0,0,4-4V84A4,4,0,0,0,60,80Zm126.77,20.84a8,8,0,0,0-.72,11.3,24,24,0,0,1,0,31.72,8,8,0,1,0,12,10.58,40,40,0,0,0,0-52.88A8,8,0,0,0,186.74,100.84Zm40.89-26.17a8,8,0,1,0-11.92,10.66,64,64,0,0,1,0,85.34,8,8,0,1,0,11.92,10.66,80,80,0,0,0,0-106.66Z"</ID>
+    <ID>MaxLineLength:PhosphorData.kt$PhosphorData$"volumeOff" to "M155.51,24.81a8,8,0,0,0-8.42.88L77.25,80H32A16,16,0,0,0,16,96v64a16,16,0,0,0,16,16H77.25l69.84,54.31A8,8,0,0,0,160,224V32A8,8,0,0,0,155.51,24.81ZM32,96H72v64H32ZM144,207.64,88,164.09V91.91l56-43.55Zm101.66-61.3a8,8,0,0,1-11.32,11.32L216,139.31l-18.34,18.35a8,8,0,0,1-11.32-11.32L204.69,128l-18.35-18.34a8,8,0,0,1,11.32-11.32L216,116.69l18.34-18.35a8,8,0,0,1,11.32,11.32L227.31,128Z"</ID>
+    <ID>MaxLineLength:PhosphorData.kt$PhosphorData$"volumeOff" to "M245.66,146.34a8,8,0,0,1-11.32,11.32L216,139.31l-18.34,18.35a8,8,0,0,1-11.32-11.32L204.69,128l-18.35-18.34a8,8,0,0,1,11.32-11.32L216,116.69l18.34-18.35a8,8,0,0,1,11.32,11.32L227.31,128ZM60,80H32A16,16,0,0,0,16,96v64a16,16,0,0,0,16,16H60a4,4,0,0,0,4-4V84A4,4,0,0,0,60,80Zm97.15-54.15a8,8,0,0,0-10-.16l-65.57,51A4,4,0,0,0,80,79.84v96.32a4,4,0,0,0,1.55,3.15l65.57,51a8,8,0,0,0,9,.56,8.29,8.29,0,0,0,3.91-7.18V32.25A8.27,8.27,0,0,0,157.12,25.85Z"</ID>
+    <ID>MaxLineLength:PhosphorData.kt$PhosphorData$"wave" to "M216,40H40A16,16,0,0,0,24,56V200a16,16,0,0,0,16,16H216a16,16,0,0,0,16-16V56A16,16,0,0,0,216,40ZM72,152a8,8,0,0,1-16,0V104a8,8,0,0,1,16,0Zm32,32a8,8,0,0,1-16,0V72a8,8,0,0,1,16,0Zm32-16a8,8,0,0,1-16,0V88a8,8,0,0,1,16,0Zm32-16a8,8,0,0,1-16,0V104a8,8,0,0,1,16,0Zm32,8a8,8,0,0,1-16,0V96a8,8,0,0,1,16,0Z"</ID>
+    <ID>MaxLineLength:PhosphorData.kt$PhosphorData$"wave" to "M56,96v64a8,8,0,0,1-16,0V96a8,8,0,0,1,16,0ZM88,24a8,8,0,0,0-8,8V224a8,8,0,0,0,16,0V32A8,8,0,0,0,88,24Zm40,32a8,8,0,0,0-8,8V192a8,8,0,0,0,16,0V64A8,8,0,0,0,128,56Zm40,32a8,8,0,0,0-8,8v64a8,8,0,0,0,16,0V96A8,8,0,0,0,168,88Zm40-16a8,8,0,0,0-8,8v96a8,8,0,0,0,16,0V80A8,8,0,0,0,208,72Z"</ID>
+    <ID>MaxLineLength:ProfileScreen.kt$Modifier.fillMaxSize().statusBarsPadding().imePadding().verticalScroll(rememberScrollState()).navigationBarsPadding().padding(horizontal = gutter(), vertical = 12.dp)</ID>
+    <ID>MaxLineLength:RoomViewModel.kt$RoomViewModel$it.copy(noticeText = if (added != null &amp;&amp; found != null) Pair("musicRoomImported", listOf("added" to added, "found" to found)) else null)</ID>
+    <ID>MaxLineLength:RoomViewModel.kt$RoomViewModel$it.copy(pending = chat.pending, restoredText = restored, notice = if (result.error.code == "rate_limited") "errorRateLimit" else "roomSendFailed")</ID>
+    <ID>MaxLineLength:ScreenShareStage.kt$modifier = Modifier.align(Alignment.TopStart).padding(6.dp).background(Color.Black.copy(alpha = 0.6f), Shapes.small).padding(horizontal = 8.dp, vertical = 4.dp)</ID>
+    <ID>MaxLineLength:SettingsScreen.kt$Modifier.fillMaxSize().statusBarsPadding().verticalScroll(rememberScrollState()).navigationBarsPadding().padding(horizontal = gutter(), vertical = 16.dp)</ID>
+    <ID>MaxLineLength:TuneBar.kt$ModalBottomSheet</ID>
+    <ID>MaxLineLength:VoiceStrip.kt$Text("${(level * 100).roundToInt()}%", color = c.muted, style = MaterialTheme.typography.labelSmall, modifier = Modifier.width(44.dp).padding(start = 8.dp))</ID>
+    <ID>MaxLineLength:VoiceStrip.kt$Text(s[if (ui.state == VoiceState.Joining) "voiceJoining" else "voiceReconnecting"], color = c.muted, style = MaterialTheme.typography.bodySmall)</ID>
+    <ID>MaxLineLength:VoiceStrip.kt$androidx.compose.material3.Icon(KIcons.get("headphones", KIcons.Weight.Fill), null, tint = if (here) c.accent else c.muted, modifier = Modifier.size(18.dp))</ID>
+    <ID>MaxLineLength:VoiceStrip.kt$colors = androidx.compose.material3.SliderDefaults.colors(thumbColor = c.light, activeTrackColor = c.accent, inactiveTrackColor = c.line)</ID>
+    <ID>NestedBlockDepth:Records.kt$Records$fun parseTimestamp(value: String): Instant?</ID>
+    <ID>ReturnCount:Annotations.kt$Annotations$fun parse(json: JsonElement?): Signal?</ID>
+    <ID>ReturnCount:Annotations.kt$Annotations$private fun points(json: JsonElement?): List&lt;Pair&lt;Double, Double&gt;&gt;?</ID>
+    <ID>ReturnCount:ChatLog.kt$InviteToken$fun parse(input: String): String?</ID>
+    <ID>ReturnCount:Images.kt$PrivateImages$private suspend fun load(path: ApiPath, maxSide: Int): ImageBitmap?</ID>
+    <ID>ReturnCount:Text.kt$Text$fun isAcceptableSource(input: String): Boolean</ID>
+    <ID>ReturnCount:Text.kt$Text$fun syncSource(input: String): String?</ID>
+    <ID>ReturnCount:Timeline.kt$Playback.Companion$fun parse(json: JsonObject?, roomUrl: String, serverTimeMillis: Long?): Playback?</ID>
+    <ID>ReturnCount:Timeline.kt$TimelineSync$fun onPlayer(state: PlayerState): List&lt;SyncAction&gt;</ID>
+    <ID>SpreadOperator:RoomScreen.kt$(key, *values.toTypedArray())</ID>
+    <ID>TooManyFunctions:Annotations.kt$Annotations</ID>
+    <ID>TooManyFunctions:AppModule.kt$AppModule</ID>
+    <ID>TooManyFunctions:Components.kt$watch.katsodi.app.ui.components.Components.kt</ID>
+    <ID>TooManyFunctions:DemoPresenter.kt$DemoPresenter</ID>
+    <ID>TooManyFunctions:DemoViewer.kt$DemoViewer</ID>
+    <ID>TooManyFunctions:LibraryDatabase.kt$LibraryDao</ID>
+    <ID>TooManyFunctions:LiveKitVoice.kt$LiveKitVoice : VoiceEngine</ID>
+    <ID>TooManyFunctions:Music.kt$TuneQueue</ID>
+    <ID>TooManyFunctions:PeopleRepository.kt$PeopleRepository</ID>
+    <ID>TooManyFunctions:PlayerHost.kt$PlayerHost</ID>
+    <ID>TooManyFunctions:RoomScreen.kt$watch.katsodi.app.ui.room.RoomScreen.kt</ID>
+    <ID>TooManyFunctions:RoomViewModel.kt$RoomViewModel : ViewModel</ID>
+    <ID>TooManyFunctions:Session.kt$Session : TokenProvider</ID>
+    <ID>TooManyFunctions:ShellViewModel.kt$ShellViewModel : ViewModel</ID>
+    <ID>TooManyFunctions:Text.kt$Text</ID>
+    <ID>TooManyFunctions:TokenMath.kt$TokenMath</ID>
+    <ID>TooManyFunctions:TunePlayer.kt$TunePlayer</ID>
+    <ID>TooManyFunctions:VoiceCall.kt$VoiceCall</ID>
+    <ID>UnusedParameter:DemoViewer.kt$DemoViewer$room: Room</ID>
+    <ID>UnusedParameter:ScreenShareStage.kt$snapshot: RoomSnapshot</ID>
+  </CurrentIssues>
+</SmellBaseline>
