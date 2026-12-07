@@ -20,11 +20,11 @@ plugins {
 // carries an exported copy in shared-resources/. Nothing is retyped by hand.
 val repoRoot: File = rootProject.projectDir.parentFile
 val monorepo = repoRoot.resolve("desktop/resources/generated").isDirectory
-val sharedResources: File =
+val sharedResourceDir: File =
     if (monorepo) repoRoot.resolve("desktop/resources") else rootProject.file("shared-resources")
 val posterDirectory: File =
-    if (monorepo) repoRoot.resolve("web/public/images/fandoms") else sharedResources.resolve("fandoms")
-val generatedResources = sharedResources.resolve("generated")
+    if (monorepo) repoRoot.resolve("web/public/images/fandoms") else sharedResourceDir.resolve("fandoms")
+val generatedResources = sharedResourceDir.resolve("generated")
 val bundledAssets = layout.buildDirectory.dir("generated/katsodiAssets")
 
 /** The poster files the fandom catalogue references (others are not bundled). */
@@ -41,11 +41,11 @@ val copyBundledAssets by tasks.registering(Sync::class) {
         include("strings.json", "palettes.json", "fandoms.json")
         into("generated")
     }
-    from(sharedResources.resolve("fonts")) {
+    from(sharedResourceDir.resolve("fonts")) {
         include("*.ttf", "*.txt")
         into("fonts")
     }
-    from(sharedResources.resolve("stickers")) {
+    from(sharedResourceDir.resolve("stickers")) {
         include("*.png")
         into("stickers")
     }

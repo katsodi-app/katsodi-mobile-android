@@ -8,14 +8,16 @@
     <ID>ComplexCondition:DemoPresenter.kt$DemoPresenter$url == null || token == null || !url.startsWith("wss://") || token.length &gt; 8192</ID>
     <ID>ComplexCondition:DemoViewer.kt$DemoViewer$url == null || token == null || !url.startsWith("wss://") || token.length &gt; 8192</ID>
     <ID>ComplexCondition:RoomScreen.kt$!me &amp;&amp; member.role != MemberRole.Owner &amp;&amp; (myRole == MemberRole.Owner || (myRole == MemberRole.Moderator &amp;&amp; member.role == MemberRole.Member))</ID>
-    <ID>ComplexCondition:RoomScreen.kt$(fullscreen || inPip) &amp;&amp; video &amp;&amp; snapshot != null</ID>
+    <ID>ComplexCondition:RoomScreen.kt$(fullscreen || demoFull) &amp;&amp; video &amp;&amp; snapshot != null</ID>
     <ID>ComplexCondition:Session.kt$Session$address.isEmpty() || address.length &gt; 320 || password.isEmpty() || password.length &gt; 128</ID>
     <ID>ComplexCondition:Session.kt$Session.Companion$url.username.isNotEmpty() || url.password.isNotEmpty() || url.query != null || url.fragment != null</ID>
     <ID>ComplexCondition:Text.kt$Text$(host == "ok.ru" || host == "www.ok.ru" || host == "m.ok.ru") &amp;&amp; ok.matches(path)</ID>
     <ID>ComplexCondition:Text.kt$Text$(host == "soundcloud.com" || host == "www.soundcloud.com" || host == "m.soundcloud.com") &amp;&amp; soundcloudTrack.matches(path)</ID>
+    <ID>ComplexCondition:Text.kt$Text$(host in tiktokHosts &amp;&amp; (tiktokVideo.matches(path) || tiktokOld.matches(path))) || ((host == "vm.tiktok.com" || host == "vt.tiktok.com") &amp;&amp; tiktokShort.matches(path))</ID>
     <ID>ComplexCondition:Text.kt$Text$host == "drive.google.com" &amp;&amp; (driveFile.matches(path) || ((path == "/open" || path == "/uc") &amp;&amp; queryValue(url, "id") != null))</ID>
     <ID>ComplexCondition:Text.kt$Text$host in vkHosts &amp;&amp; (vkVideo.matches(path) || (path == "/video_ext.php" &amp;&amp; queryValue(url, "oid") != null &amp;&amp; queryValue(url, "id") != null &amp;&amp; queryValue(url, "hash") != null))</ID>
     <ID>ComplexCondition:Text.kt$Text$twitchVideo.matches(path) || twitchClip.matches(path) || (channel != null &amp;&amp; channel.groupValues[1].lowercase() !in twitchReserved)</ID>
+    <ID>ComplexCondition:Timeline.kt$TimelineSync$canControl &amp;&amp; (jumped || (changedPlaying &amp;&amp; (p == null || p.playing != playing)))</ID>
     <ID>CyclomaticComplexMethod:Annotations.kt$Annotations$fun apply(marks: List&lt;Mark&gt;, signal: Signal, author: String, trusted: Boolean): List&lt;Mark&gt;</ID>
     <ID>CyclomaticComplexMethod:Annotations.kt$Annotations$fun parse(json: JsonElement?): Signal?</ID>
     <ID>CyclomaticComplexMethod:Annotations.kt$Annotations$private fun parseMark(json: JsonElement): Mark?</ID>
@@ -24,6 +26,8 @@
     <ID>CyclomaticComplexMethod:DemoViewer.kt$DemoViewer$private fun connect(asked: Long)</ID>
     <ID>CyclomaticComplexMethod:DemoViewer.kt$DemoViewer$private fun onEvent(asked: Long, room: Room, event: RoomEvent)</ID>
     <ID>CyclomaticComplexMethod:Images.kt$ImagePrep$suspend fun forUpload(context: Context, uri: Uri, maxBytes: Int, maxSide: Int = 2048): PreparedImage?</ID>
+    <ID>CyclomaticComplexMethod:LinkCheck.kt$LinkCheck.Companion$fun parse(media: JsonObject?): LinkCheck</ID>
+    <ID>CyclomaticComplexMethod:LinkCheck.kt$LinkCheck.Companion$fun scanFacts(scan: JsonObject): List&lt;LinkFact&gt;</ID>
     <ID>CyclomaticComplexMethod:Media.kt$Embeds$fun allowed(player: JsonObject?): String?</ID>
     <ID>CyclomaticComplexMethod:PlayerHost.kt$PlayerHost$private fun handle(raw: String?)</ID>
     <ID>CyclomaticComplexMethod:Records.kt$Records$fun parseRoom(json: JsonElement): RoomRecord?</ID>
@@ -33,10 +37,13 @@
     <ID>CyclomaticComplexMethod:Text.kt$Text$fun soundKey(value: String): String</ID>
     <ID>CyclomaticComplexMethod:Text.kt$Text$fun syncSource(input: String): String?</ID>
     <ID>CyclomaticComplexMethod:Timeline.kt$TimelineSync$fun onPlayer(state: PlayerState): List&lt;SyncAction&gt;</ID>
+    <ID>CyclomaticComplexMethod:Timeline.kt$TimelineSync$private fun follow(p: Playback, now: Long, changedPlaying: Boolean): List&lt;SyncAction&gt;</ID>
     <ID>CyclomaticComplexMethod:TunePlayer.kt$TunePlayer$private fun watch()</ID>
     <ID>CyclomaticComplexMethod:VoiceManager.kt$VoiceService$private fun show()</ID>
     <ID>ExplicitItLambdaParameter:DrawOverlay.kt${ sum, it -&gt; sum + it.position }</ID>
     <ID>ExplicitItLambdaParameter:DrawOverlay.kt${ sum, it -&gt; sum + it.positionChange() }</ID>
+    <ID>LongMethod:DemoPresenter.kt$DemoPresenter$fun start(roomId: String, consent: Intent, paused: Boolean)</ID>
+    <ID>LongParameterList:Preferences.kt$Settings.Companion$( theme: String?, backdrop: String?, language: String?, resourceMode: String?, interfaceScale: Int?, chatScale: Int?, personalize: Boolean? = null, hideBotMessages: Boolean? = null, )</ID>
     <ID>LongParameterList:RoomViewModel.kt$RoomViewModel$( savedState: SavedStateHandle, private val api: ApiClient, private val session: Session, private val preferences: Preferences, val images: PrivateImages, val playerHost: watch.katsodi.app.media.PlayerHost, private val sessions: RoomSessions, val voice: watch.katsodi.app.media.VoiceManager, val demoViewer: watch.katsodi.app.media.DemoViewer, val presenter: watch.katsodi.app.media.DemoPresenter, @ApplicationContext private val context: Context, )</ID>
     <ID>LongParameterList:ShellViewModel.kt$ShellViewModel$( val bundled: BundledData, val session: Session, val preferences: Preferences, val library: Library, private val rooms: RoomsRepository, val people: PeopleRepository, val images: PrivateImages, val api: ApiClient, val tune: watch.katsodi.app.media.TunePlayer, val playerHost: watch.katsodi.app.media.PlayerHost, val sessions: watch.katsodi.app.ui.room.RoomSessions, )</ID>
     <ID>LoopWithTooManyJumpStatements:DemoViewer.kt$DemoViewer$for</ID>
@@ -116,6 +123,7 @@
     <ID>MagicNumber:DemoPresenter.kt$DemoPresenter$3</ID>
     <ID>MagicNumber:DemoPresenter.kt$DemoPresenter$8192</ID>
     <ID>MagicNumber:DemoViewer.kt$DemoViewer$1024</ID>
+    <ID>MagicNumber:DemoViewer.kt$DemoViewer$1_500</ID>
     <ID>MagicNumber:DemoViewer.kt$DemoViewer$2_500</ID>
     <ID>MagicNumber:DemoViewer.kt$DemoViewer$3_000</ID>
     <ID>MagicNumber:DemoViewer.kt$DemoViewer$64</ID>
@@ -154,6 +162,22 @@
     <ID>MagicNumber:KatsodiTheme.kt$Motion$140</ID>
     <ID>MagicNumber:KatsodiTheme.kt$Motion$240</ID>
     <ID>MagicNumber:KatsodiTheme.kt$Motion$460</ID>
+    <ID>MagicNumber:LinkCheck.kt$LinkCheck.Companion$10</ID>
+    <ID>MagicNumber:LinkCheck.kt$LinkCheck.Companion$1000</ID>
+    <ID>MagicNumber:LinkCheck.kt$LinkCheck.Companion$12</ID>
+    <ID>MagicNumber:LinkCheck.kt$LinkCheck.Companion$120</ID>
+    <ID>MagicNumber:LinkCheck.kt$LinkCheck.Companion$20</ID>
+    <ID>MagicNumber:LinkCheck.kt$LinkCheck.Companion$200</ID>
+    <ID>MagicNumber:LinkCheck.kt$LinkCheck.Companion$2000</ID>
+    <ID>MagicNumber:LinkCheck.kt$LinkCheck.Companion$2048</ID>
+    <ID>MagicNumber:LinkCheck.kt$LinkCheck.Companion$3600</ID>
+    <ID>MagicNumber:LinkCheck.kt$LinkCheck.Companion$4</ID>
+    <ID>MagicNumber:LinkCheck.kt$LinkCheck.Companion$4096</ID>
+    <ID>MagicNumber:LinkCheck.kt$LinkCheck.Companion$6</ID>
+    <ID>MagicNumber:LinkCheck.kt$LinkCheck.Companion$60</ID>
+    <ID>MagicNumber:LinkCheck.kt$LinkCheck.Companion$8</ID>
+    <ID>MagicNumber:LinkCheck.kt$LinkCheck.Companion$80</ID>
+    <ID>MagicNumber:LinkCheck.kt$LinkCheck.Companion$99</ID>
     <ID>MagicNumber:Lyrics.kt$Lyrics.Companion$2000</ID>
     <ID>MagicNumber:Lyrics.kt$Lyrics.Companion$20_000</ID>
     <ID>MagicNumber:Lyrics.kt$Lyrics.Companion$500</ID>
@@ -163,6 +187,7 @@
     <ID>MagicNumber:MainActivity.kt$MainActivity$4096</ID>
     <ID>MagicNumber:MainActivity.kt$MainActivity$9</ID>
     <ID>MagicNumber:MainActivity.kt$MainActivity.Companion$29</ID>
+    <ID>MagicNumber:Media.kt$Embeds$10</ID>
     <ID>MagicNumber:Media.kt$Embeds$20</ID>
     <ID>MagicNumber:Media.kt$Embeds$2048</ID>
     <ID>MagicNumber:Media.kt$MediaDetails.Companion$1000</ID>
@@ -197,6 +222,8 @@
     <ID>MagicNumber:PeopleRepository.kt$Parsers$80</ID>
     <ID>MagicNumber:PeopleRepository.kt$PeopleRepository$20</ID>
     <ID>MagicNumber:PeopleRepository.kt$PeopleRepository$200</ID>
+    <ID>MagicNumber:PlayerHost.kt$PlayerHost$0.85</ID>
+    <ID>MagicNumber:PlayerHost.kt$PlayerHost$1.15</ID>
     <ID>MagicNumber:PlayerHost.kt$PlayerHost$100</ID>
     <ID>MagicNumber:PlayerHost.kt$PlayerHost$172_800.0</ID>
     <ID>MagicNumber:PlayerHost.kt$PlayerHost$20</ID>
@@ -236,8 +263,11 @@
     <ID>MagicNumber:RoomViewModel.kt$RoomViewModel$120</ID>
     <ID>MagicNumber:RoomViewModel.kt$RoomViewModel$200</ID>
     <ID>MagicNumber:RoomViewModel.kt$RoomViewModel$299</ID>
+    <ID>MagicNumber:RoomViewModel.kt$RoomViewModel$350</ID>
     <ID>MagicNumber:RoomViewModel.kt$RoomViewModel$3_000</ID>
     <ID>MagicNumber:RoomViewModel.kt$RoomViewModel$40</ID>
+    <ID>MagicNumber:RoomViewModel.kt$RoomViewModel$400</ID>
+    <ID>MagicNumber:RoomViewModel.kt$RoomViewModel$401</ID>
     <ID>MagicNumber:RoomViewModel.kt$RoomViewModel$403</ID>
     <ID>MagicNumber:RoomViewModel.kt$RoomViewModel$6_000</ID>
     <ID>MagicNumber:ScreenShare.kt$ScreenShare$1080</ID>
@@ -279,7 +309,13 @@
     <ID>MagicNumber:Timeline.kt$Playback.Companion$40</ID>
     <ID>MagicNumber:Timeline.kt$Playback.Companion$4096</ID>
     <ID>MagicNumber:Timeline.kt$TimelineSync$0.05</ID>
+    <ID>MagicNumber:Timeline.kt$TimelineSync$0.1</ID>
+    <ID>MagicNumber:Timeline.kt$TimelineSync$0.25</ID>
+    <ID>MagicNumber:Timeline.kt$TimelineSync$0.8</ID>
+    <ID>MagicNumber:Timeline.kt$TimelineSync$100</ID>
+    <ID>MagicNumber:Timeline.kt$TimelineSync$100.0</ID>
     <ID>MagicNumber:Timeline.kt$TimelineSync$1000.0</ID>
+    <ID>MagicNumber:Timeline.kt$TimelineSync$3</ID>
     <ID>MagicNumber:TokenMath.kt$TokenMath$0.03928</ID>
     <ID>MagicNumber:TokenMath.kt$TokenMath$0.05</ID>
     <ID>MagicNumber:TokenMath.kt$TokenMath$0.055</ID>
@@ -351,12 +387,12 @@
     <ID>MaxLineLength:Annotations.kt$Annotations$is Mark.Stamp -&gt; buildJsonObject { put("kind", "stamp"); put("id", mark.id); put("author", mark.author); put("stamp", mark.stamp); put("x", mark.x); put("y", mark.y) }</ID>
     <ID>MaxLineLength:Annotations.kt$Annotations$is Mark.Text -&gt; buildJsonObject { put("kind", "text"); put("id", mark.id); put("author", mark.author); put("text", mark.text); put("x", mark.x); put("y", mark.y) }</ID>
     <ID>MaxLineLength:ChatPanel.kt$Box</ID>
-    <ID>MaxLineLength:CreateRoomScreen.kt$KButton(s[if (working) "createWorking" else "createSubmit"], ::createShared, kind = ButtonKind.Accent, large = true, enabled = !working, icon = "plus")</ID>
     <ID>MaxLineLength:CreateRoomScreen.kt$Text(fandom.name, color = if (chosen) c.text else c.muted, style = MaterialTheme.typography.labelSmall, maxLines = 2, overflow = TextOverflow.Ellipsis)</ID>
     <ID>MaxLineLength:DemoPresenter.kt$DemoPresenter$LocalAudioTrackOptions(noiseSuppression = false, echoCancellation = false, autoGainControl = false, highPassFilter = false, typingNoiseDetection = false)</ID>
     <ID>MaxLineLength:DrawOverlay.kt$listOf("Enter" to "↵", "Backspace" to "⌫", "Tab" to "⇥", "Escape" to "Esc", "ArrowLeft" to "←", "ArrowUp" to "↑", "ArrowDown" to "↓", "ArrowRight" to "→")</ID>
     <ID>MaxLineLength:FriendsScreen.kt$DropdownMenuItem(text = { Text(s["friendsBlock"], color = c.danger) }, onClick = { menu = false; act { vm.people.person(p.id, "block") } })</ID>
     <ID>MaxLineLength:LibraryScreen.kt$watch.katsodi.app.ui.components.KButton(s["draftPublish"], { onDraft(draft.id) }, kind = watch.katsodi.app.ui.components.ButtonKind.Quiet)</ID>
+    <ID>MaxLineLength:MediaRulesTest.kt$MediaRulesTest$assertEquals("https://news.example.org/clip", Embeds.found(json("""{"kind":"iframe","src":"https://news.example.org/clip","presentation":"source-page"}""")))</ID>
     <ID>MaxLineLength:MediaRulesTest.kt$MediaRulesTest$assertEquals(PlayPlan("embed", "https://w.soundcloud.com/player/?u", false), Embeds.plan("https://example.com/page", "https://w.soundcloud.com/player/?u"))</ID>
     <ID>MaxLineLength:MediaRulesTest.kt$MediaRulesTest$assertEquals(PlayPlan("vk", "https://vk.com/video_ext.php?oid=-1&amp;id=2&amp;hash=h", true), Embeds.plan(vk, "https://vk.com/video_ext.php?oid=-1&amp;id=2&amp;hash=h"))</ID>
     <ID>MaxLineLength:MediaRulesTest.kt$MediaRulesTest$val room = """{"id":"00000000-0000-0000-0000-000000000001","owner_id":"00000000-0000-0000-0000-000000000002","name":"Mix","description":"","format":"music","visibility":"public","url":"https://soundcloud.com/a/b","art":"wave","fandom_id":null,"created_at":"2026-11-30T09:00:00Z","closed_at":null}"""</ID>
@@ -411,6 +447,7 @@
     <ID>MaxLineLength:PhosphorData.kt$PhosphorData$"home" to "M224,120v96a8,8,0,0,1-8,8H160a8,8,0,0,1-8-8V164a4,4,0,0,0-4-4H108a4,4,0,0,0-4,4v52a8,8,0,0,1-8,8H40a8,8,0,0,1-8-8V120a16,16,0,0,1,4.69-11.31l80-80a16,16,0,0,1,22.62,0l80,80A16,16,0,0,1,224,120Z"</ID>
     <ID>MaxLineLength:PhosphorData.kt$PhosphorData$"image" to "M216,40H40A16,16,0,0,0,24,56V200a16,16,0,0,0,16,16H216a16,16,0,0,0,16-16V56A16,16,0,0,0,216,40ZM156,88a12,12,0,1,1-12,12A12,12,0,0,1,156,88Zm60,112H40V160.69l46.34-46.35a8,8,0,0,1,11.32,0h0L165,181.66a8,8,0,0,0,11.32-11.32l-17.66-17.65L173,138.34a8,8,0,0,1,11.31,0L216,170.07V200Z"</ID>
     <ID>MaxLineLength:PhosphorData.kt$PhosphorData$"image" to "M216,40H40A16,16,0,0,0,24,56V200a16,16,0,0,0,16,16H216a16,16,0,0,0,16-16V56A16,16,0,0,0,216,40Zm0,16V158.75l-26.07-26.06a16,16,0,0,0-22.63,0l-20,20-44-44a16,16,0,0,0-22.62,0L40,149.37V56ZM40,172l52-52,80,80H40Zm176,28H194.63l-36-36,20-20L216,181.38V200ZM144,100a12,12,0,1,1,12,12A12,12,0,0,1,144,100Z"</ID>
+    <ID>MaxLineLength:PhosphorData.kt$PhosphorData$"info" to "M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm0,192a88,88,0,1,1,88-88A88.1,88.1,0,0,1,128,216ZM144,176a8,8,0,0,1-8,8,16,16,0,0,1-16-16V128a8,8,0,0,1,0-16,16,16,0,0,1,16,16v40A8,8,0,0,1,144,176ZM136,84A12,12,0,1,1,124,72,12,12,0,0,1,136,84Z"</ID>
     <ID>MaxLineLength:PhosphorData.kt$PhosphorData$"leave" to "M120,216a8,8,0,0,1-8,8H48a8,8,0,0,1-8-8V40a8,8,0,0,1,8-8h64a8,8,0,0,1,0,16H56V208h56A8,8,0,0,1,120,216Zm109.66-93.66-40-40A8,8,0,0,0,176,88v32H112a8,8,0,0,0,0,16h64v32a8,8,0,0,0,13.66,5.66l40-40A8,8,0,0,0,229.66,122.34Z"</ID>
     <ID>MaxLineLength:PhosphorData.kt$PhosphorData$"leave" to "M120,216a8,8,0,0,1-8,8H48a8,8,0,0,1-8-8V40a8,8,0,0,1,8-8h64a8,8,0,0,1,0,16H56V208h56A8,8,0,0,1,120,216Zm109.66-93.66-40-40a8,8,0,0,0-11.32,11.32L204.69,120H112a8,8,0,0,0,0,16h92.69l-26.35,26.34a8,8,0,0,0,11.32,11.32l40-40A8,8,0,0,0,229.66,122.34Z"</ID>
     <ID>MaxLineLength:PhosphorData.kt$PhosphorData$"library" to "M184,32H72A16,16,0,0,0,56,48V224a8,8,0,0,0,12.24,6.78L128,193.43l59.77,37.35A8,8,0,0,0,200,224V48A16,16,0,0,0,184,32Zm0,177.57-51.77-32.35a8,8,0,0,0-8.48,0L72,209.57V48H184Z"</ID>
@@ -447,6 +484,7 @@
     <ID>MaxLineLength:PhosphorData.kt$PhosphorData$"repeat" to "M24,128A72.08,72.08,0,0,1,96,56h96V40a8,8,0,0,1,13.66-5.66l24,24a8,8,0,0,1,0,11.32l-24,24A8,8,0,0,1,192,88V72H96a56.06,56.06,0,0,0-56,56,8,8,0,0,1-16,0Zm200-8a8,8,0,0,0-8,8,56.06,56.06,0,0,1-56,56H64V168a8,8,0,0,0-13.66-5.66l-24,24a8,8,0,0,0,0,11.32l24,24A8,8,0,0,0,64,216V200h96a72.08,72.08,0,0,0,72-72A8,8,0,0,0,224,120Z"</ID>
     <ID>MaxLineLength:PhosphorData.kt$PhosphorData$"repeatOne" to "M24,128A72.08,72.08,0,0,1,96,56H204.69L194.34,45.66a8,8,0,0,1,11.32-11.32l24,24a8,8,0,0,1,0,11.32l-24,24a8,8,0,0,1-11.32-11.32L204.69,72H96a56.06,56.06,0,0,0-56,56,8,8,0,0,1-16,0Zm200-8a8,8,0,0,0-8,8,56.06,56.06,0,0,1-56,56H51.31l10.35-10.34a8,8,0,0,0-11.32-11.32l-24,24a8,8,0,0,0,0,11.32l24,24a8,8,0,0,0,11.32-11.32L51.31,200H160a72.08,72.08,0,0,0,72-72A8,8,0,0,0,224,120Zm-88,40a8,8,0,0,0,8-8V104a8,8,0,0,0-11.58-7.16l-16,8a8,8,0,1,0,7.16,14.31l4.42-2.21V152A8,8,0,0,0,136,160Z"</ID>
     <ID>MaxLineLength:PhosphorData.kt$PhosphorData$"repeatOne" to "M24,128A72.08,72.08,0,0,1,96,56h96V40a8,8,0,0,1,13.66-5.66l24,24a8,8,0,0,1,0,11.32l-24,24A8,8,0,0,1,192,88V72H96a56.06,56.06,0,0,0-56,56,8,8,0,0,1-16,0Zm200-8a8,8,0,0,0-8,8,56.06,56.06,0,0,1-56,56H64V168a8,8,0,0,0-13.66-5.66l-24,24a8,8,0,0,0,0,11.32l24,24A8,8,0,0,0,64,216V200h96a72.08,72.08,0,0,0,72-72A8,8,0,0,0,224,120Zm-88,40a8,8,0,0,0,8-8V104a8,8,0,0,0-11.58-7.16l-16,8a8,8,0,1,0,7.16,14.31l4.42-2.21V152A8,8,0,0,0,136,160Z"</ID>
+    <ID>MaxLineLength:PhosphorData.kt$PhosphorData$"reply" to "M232,200a8,8,0,0,1-16,0,88.1,88.1,0,0,0-88-88H51.31l34.35,34.34a8,8,0,0,1-11.32,11.32l-48-48a8,8,0,0,1,0-11.32l48-48A8,8,0,0,1,85.66,61.66L51.31,96H128A104.11,104.11,0,0,1,232,200Z"</ID>
     <ID>MaxLineLength:PhosphorData.kt$PhosphorData$"restore" to "M184,64H40a8,8,0,0,0-8,8V216a8,8,0,0,0,8,8H184a8,8,0,0,0,8-8V72A8,8,0,0,0,184,64Zm-8,144H48V80H176ZM224,40V184a8,8,0,0,1-16,0V48H72a8,8,0,0,1,0-16H216A8,8,0,0,1,224,40Z"</ID>
     <ID>MaxLineLength:PhosphorData.kt$PhosphorData$"restore" to "M192,72V216a8,8,0,0,1-8,8H40a8,8,0,0,1-8-8V72a8,8,0,0,1,8-8H184A8,8,0,0,1,192,72Zm24-40H72a8,8,0,0,0,0,16H208V184a8,8,0,0,0,16,0V40A8,8,0,0,0,216,32Z"</ID>
     <ID>MaxLineLength:PhosphorData.kt$PhosphorData$"robot" to "M200,48H136V16a8,8,0,0,0-16,0V48H56A32,32,0,0,0,24,80V192a32,32,0,0,0,32,32H200a32,32,0,0,0,32-32V80A32,32,0,0,0,200,48ZM172,96a12,12,0,1,1-12,12A12,12,0,0,1,172,96ZM96,184H80a16,16,0,0,1,0-32H96ZM84,120a12,12,0,1,1,12-12A12,12,0,0,1,84,120Zm60,64H112V152h32Zm32,0H160V152h16a16,16,0,0,1,0,32Z"</ID>
@@ -492,7 +530,11 @@
     <ID>MaxLineLength:PhosphorData.kt$PhosphorData$"volumeOff" to "M245.66,146.34a8,8,0,0,1-11.32,11.32L216,139.31l-18.34,18.35a8,8,0,0,1-11.32-11.32L204.69,128l-18.35-18.34a8,8,0,0,1,11.32-11.32L216,116.69l18.34-18.35a8,8,0,0,1,11.32,11.32L227.31,128ZM60,80H32A16,16,0,0,0,16,96v64a16,16,0,0,0,16,16H60a4,4,0,0,0,4-4V84A4,4,0,0,0,60,80Zm97.15-54.15a8,8,0,0,0-10-.16l-65.57,51A4,4,0,0,0,80,79.84v96.32a4,4,0,0,0,1.55,3.15l65.57,51a8,8,0,0,0,9,.56,8.29,8.29,0,0,0,3.91-7.18V32.25A8.27,8.27,0,0,0,157.12,25.85Z"</ID>
     <ID>MaxLineLength:PhosphorData.kt$PhosphorData$"wave" to "M216,40H40A16,16,0,0,0,24,56V200a16,16,0,0,0,16,16H216a16,16,0,0,0,16-16V56A16,16,0,0,0,216,40ZM72,152a8,8,0,0,1-16,0V104a8,8,0,0,1,16,0Zm32,32a8,8,0,0,1-16,0V72a8,8,0,0,1,16,0Zm32-16a8,8,0,0,1-16,0V88a8,8,0,0,1,16,0Zm32-16a8,8,0,0,1-16,0V104a8,8,0,0,1,16,0Zm32,8a8,8,0,0,1-16,0V96a8,8,0,0,1,16,0Z"</ID>
     <ID>MaxLineLength:PhosphorData.kt$PhosphorData$"wave" to "M56,96v64a8,8,0,0,1-16,0V96a8,8,0,0,1,16,0ZM88,24a8,8,0,0,0-8,8V224a8,8,0,0,0,16,0V32A8,8,0,0,0,88,24Zm40,32a8,8,0,0,0-8,8V192a8,8,0,0,0,16,0V64A8,8,0,0,0,128,56Zm40,32a8,8,0,0,0-8,8v64a8,8,0,0,0,16,0V96A8,8,0,0,0,168,88Zm40-16a8,8,0,0,0-8,8v96a8,8,0,0,0,16,0V80A8,8,0,0,0,208,72Z"</ID>
+    <ID>MaxLineLength:PlayerStage.kt$note?.let { Text(s[it].replace("{provider}", host), color = c.muted, style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(top = 4.dp)) }</ID>
     <ID>MaxLineLength:ProfileScreen.kt$Modifier.fillMaxSize().statusBarsPadding().imePadding().verticalScroll(rememberScrollState()).navigationBarsPadding().padding(horizontal = gutter(), vertical = 12.dp)</ID>
+    <ID>MaxLineLength:RoomSearchPane.kt$KButton(s["searchTabVk"], { openExternal(context, if (q.isEmpty()) "https://vkvideo.ru/" else "https://vkvideo.ru/?q=$q") }, kind = ButtonKind.Ghost, icon = "video")</ID>
+    <ID>MaxLineLength:RoomSearchPane.kt$KButton(s["searchTabWeb"], { openExternal(context, if (q.isEmpty()) "https://www.google.com/" else "https://www.google.com/search?tbm=vid&amp;q=$q") }, kind = ButtonKind.Ghost, icon = "globe")</ID>
+    <ID>MaxLineLength:RoomSearchPane.kt$KButton(s["searchTabYandex"], { openExternal(context, if (q.isEmpty()) "https://yandex.ru/video/" else "https://yandex.ru/video/search?text=$q") }, kind = ButtonKind.Ghost, icon = "video")</ID>
     <ID>MaxLineLength:RoomViewModel.kt$RoomViewModel$it.copy(noticeText = if (added != null &amp;&amp; found != null) Pair("musicRoomImported", listOf("added" to added, "found" to found)) else null)</ID>
     <ID>MaxLineLength:RoomViewModel.kt$RoomViewModel$it.copy(pending = chat.pending, restoredText = restored, notice = if (result.error.code == "rate_limited") "errorRateLimit" else "roomSendFailed")</ID>
     <ID>MaxLineLength:ScreenShareStage.kt$modifier = Modifier.align(Alignment.TopStart).padding(6.dp).background(Color.Black.copy(alpha = 0.6f), Shapes.small).padding(horizontal = 8.dp, vertical = 4.dp)</ID>
@@ -501,7 +543,6 @@
     <ID>MaxLineLength:VoiceStrip.kt$Text("${(level * 100).roundToInt()}%", color = c.muted, style = MaterialTheme.typography.labelSmall, modifier = Modifier.width(44.dp).padding(start = 8.dp))</ID>
     <ID>MaxLineLength:VoiceStrip.kt$Text(s[if (ui.state == VoiceState.Joining) "voiceJoining" else "voiceReconnecting"], color = c.muted, style = MaterialTheme.typography.bodySmall)</ID>
     <ID>MaxLineLength:VoiceStrip.kt$androidx.compose.material3.Icon(KIcons.get("headphones", KIcons.Weight.Fill), null, tint = if (here) c.accent else c.muted, modifier = Modifier.size(18.dp))</ID>
-    <ID>MaxLineLength:VoiceStrip.kt$colors = androidx.compose.material3.SliderDefaults.colors(thumbColor = c.light, activeTrackColor = c.accent, inactiveTrackColor = c.line)</ID>
     <ID>NestedBlockDepth:Records.kt$Records$fun parseTimestamp(value: String): Instant?</ID>
     <ID>ReturnCount:Annotations.kt$Annotations$fun parse(json: JsonElement?): Signal?</ID>
     <ID>ReturnCount:Annotations.kt$Annotations$private fun points(json: JsonElement?): List&lt;Pair&lt;Double, Double&gt;&gt;?</ID>
@@ -511,6 +552,7 @@
     <ID>ReturnCount:Text.kt$Text$fun syncSource(input: String): String?</ID>
     <ID>ReturnCount:Timeline.kt$Playback.Companion$fun parse(json: JsonObject?, roomUrl: String, serverTimeMillis: Long?): Playback?</ID>
     <ID>ReturnCount:Timeline.kt$TimelineSync$fun onPlayer(state: PlayerState): List&lt;SyncAction&gt;</ID>
+    <ID>ReturnCount:Timeline.kt$TimelineSync$private fun follow(p: Playback, now: Long, changedPlaying: Boolean): List&lt;SyncAction&gt;</ID>
     <ID>SpreadOperator:RoomScreen.kt$(key, *values.toTypedArray())</ID>
     <ID>TooManyFunctions:Annotations.kt$Annotations</ID>
     <ID>TooManyFunctions:AppModule.kt$AppModule</ID>
@@ -522,6 +564,7 @@
     <ID>TooManyFunctions:Music.kt$TuneQueue</ID>
     <ID>TooManyFunctions:PeopleRepository.kt$PeopleRepository</ID>
     <ID>TooManyFunctions:PlayerHost.kt$PlayerHost</ID>
+    <ID>TooManyFunctions:Preferences.kt$Preferences</ID>
     <ID>TooManyFunctions:RoomScreen.kt$watch.katsodi.app.ui.room.RoomScreen.kt</ID>
     <ID>TooManyFunctions:RoomViewModel.kt$RoomViewModel : ViewModel</ID>
     <ID>TooManyFunctions:Session.kt$Session : TokenProvider</ID>
