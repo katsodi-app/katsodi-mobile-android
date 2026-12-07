@@ -19,10 +19,11 @@
 
 <table>
   <tr>
-    <td align="center" width="25%"><img src="./.github/assets/home.webp" alt="Katsodi Home" /><br/><sub><b>Home</b></sub></td>
-    <td align="center" width="25%"><img src="./.github/assets/rooms.webp" alt="Katsodi Rooms" /><br/><sub><b>Rooms</b></sub></td>
-    <td align="center" width="25%"><img src="./.github/assets/fandoms.webp" alt="Katsodi Fandoms" /><br/><sub><b>Fandoms</b></sub></td>
-    <td align="center" width="25%"><img src="./.github/assets/music.webp" alt="Katsodi Music" /><br/><sub><b>Music</b></sub></td>
+    <td align="center" width="20%"><img src="./.github/assets/home.webp" alt="Katsodi Home" /><br/><sub><b>Home</b></sub></td>
+    <td align="center" width="20%"><img src="./.github/assets/rooms.webp" alt="Katsodi Rooms" /><br/><sub><b>Rooms</b></sub></td>
+    <td align="center" width="20%"><img src="./.github/assets/search.webp" alt="Katsodi search for блич" /><br/><sub><b>Search</b></sub></td>
+    <td align="center" width="20%"><img src="./.github/assets/fandoms.webp" alt="Katsodi Fandoms" /><br/><sub><b>Fandoms</b></sub></td>
+    <td align="center" width="20%"><img src="./.github/assets/music.webp" alt="Katsodi Music" /><br/><sub><b>Music</b></sub></td>
   </tr>
 </table>
 
