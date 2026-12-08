@@ -112,7 +112,7 @@ class MainActivity : ComponentActivity() {
 
     private fun deviceLanguage(): Language {
         val locale = ConfigurationCompat.getLocales(resources.configuration)[0]
-        return if (locale?.language == "ru") Language.Ru else Language.En
+        return Language.forSystem(locale?.language)
     }
 
     companion object {

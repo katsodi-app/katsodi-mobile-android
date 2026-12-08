@@ -100,6 +100,9 @@ import watch.katsodi.app.domain.MessageKind
 import watch.katsodi.app.domain.Profile
 import watch.katsodi.app.domain.RoomSnapshot
 import watch.katsodi.app.ui.components.KIconButton
+import watch.katsodi.app.ui.components.AppleEmoji
+import watch.katsodi.app.ui.components.AppleEmoji.appendWithEmoji
+import watch.katsodi.app.ui.components.EmojiText
 import watch.katsodi.app.ui.components.KTextField
 import watch.katsodi.app.ui.components.Shapes
 import watch.katsodi.app.ui.icons.KIcons
@@ -236,7 +239,7 @@ fun ChatPanel(
                     Row(Modifier.fillMaxWidth().alpha(0.5f).padding(vertical = 2.dp), verticalAlignment = Alignment.CenterVertically) {
                         Icon(KIcons.get("clock"), contentDescription = s["roomSending"], tint = c.muted, modifier = Modifier.size(14.dp))
                         Spacer(Modifier.width(6.dp))
-                        Text(line.body, color = c.text, fontSize = bodySize)
+                        EmojiText(line.body, color = c.text, style = androidx.compose.material3.LocalTextStyle.current.copy(fontSize = bodySize))
                     }
                 }
             }
@@ -361,13 +364,15 @@ private fun MessageRow(
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(clock.format(message.createdAt), color = c.muted, style = MaterialTheme.typography.labelSmall)
                 Spacer(Modifier.width(8.dp))
+                val keys = AppleEmoji.keys(context)
+                val header = buildAnnotatedString {
+                    appendWithEmoji((if (author?.bot == true) "🤖 " else "") + name, keys)
+                    if (mine) append(" · " + s["chatYouMark"])
+                    if (author?.bot == true) append(" · " + s["chatBotMark"])
+                }
                 Text(
-                    buildString {
-                        if (author?.bot == true) append("🤖 ")
-                        append(name)
-                        if (mine) append(" · ").append(s["chatYouMark"])
-                        if (author?.bot == true) append(" · ").append(s["chatBotMark"])
-                    },
+                    header,
+                    inlineContent = AppleEmoji.content(header),
                     color = color,
                     style = MaterialTheme.typography.labelLarge,
                     modifier = Modifier.clickable(enabled = author != null && !author.bot, role = Role.Button) {
@@ -395,11 +400,10 @@ private fun MessageRow(
         }
         Box {
             when (message.kind) {
-                MessageKind.Text -> Text(
-                    chatText(message, revealed, c.text, c.accent, c.selected, bodySize),
-                    color = c.text,
-                    fontSize = bodySize.sp,
-                )
+                MessageKind.Text -> {
+                    val text = chatText(message, revealed, c.text, c.accent, c.selected, bodySize)
+                    Text(text, color = c.text, fontSize = bodySize.sp, inlineContent = AppleEmoji.content(text))
+                }
                 MessageKind.Sticker -> {
                     val sticker = message.stickerId
                     if (sticker != null) {
@@ -492,10 +496,11 @@ private fun PeopleButton(snapshot: RoomSnapshot, vm: RoomViewModel, onClick: () 
 private fun chatText(message: Message, revealed: MutableList<String>, ink: Color, accent: Color, hidden: Color, size: Float): AnnotatedString {
     val context = LocalContext.current
     val s = K.strings
+    val keys = AppleEmoji.keys(context)
     return buildAnnotatedString {
         ChatPart.parse(message.body).forEachIndexed { i, part ->
             when (part) {
-                is ChatPart.Plain -> append(part.text)
+                is ChatPart.Plain -> appendWithEmoji(part.text, keys)
                 is ChatPart.Link -> withLink(
                     LinkAnnotation.Clickable(
                         tag = "link",
@@ -505,14 +510,18 @@ private fun chatText(message: Message, revealed: MutableList<String>, ink: Color
                 is ChatPart.Spoiler -> {
                     val key = message.id + "/" + i
                     if (key in revealed) {
-                        withStyle(SpanStyle(background = hidden)) { append(part.text) }
+                        withStyle(SpanStyle(background = hidden)) { appendWithEmoji(part.text, keys) }
                     } else {
                         withLink(
                             LinkAnnotation.Clickable(
                                 tag = "spoiler",
                                 styles = TextLinkStyles(SpanStyle(color = hidden, background = hidden)),
                             ) { revealed.add(key) },
-                        ) { append(part.text) }
+                        ) {
+                            // Colour emoji ignore the text colour: hide them as dots.
+                            for (piece in watch.katsodi.app.data.bundled.EmojiSplit.split(part.text, keys))
+                                append(if (piece.key == null) piece.text else "•")
+                        }
                         withStyle(SpanStyle(color = ink.copy(alpha = 0.6f), fontSize = (size * 0.8f).sp)) { append(" (" + s["chatSpoilerShow"] + ")") }
                     }
                 }

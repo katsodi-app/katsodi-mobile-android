@@ -53,6 +53,7 @@ import watch.katsodi.app.ui.components.KButton
 import watch.katsodi.app.ui.components.KChip
 import watch.katsodi.app.ui.components.KIconButton
 import watch.katsodi.app.ui.components.KTextField
+import watch.katsodi.app.ui.components.LanguagePicker
 import watch.katsodi.app.ui.components.PageHero
 import watch.katsodi.app.ui.components.SectionTitle
 import watch.katsodi.app.ui.components.Shapes
@@ -125,10 +126,7 @@ fun SettingsScreen(vm: ShellViewModel, onSignIn: () -> Unit, onBack: () -> Unit,
             },
             Block(listOf("language", "languageHint")) {
                 Group(s["language"], s["languageHint"]) {
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        KChip("Русский", s.language == Language.Ru, { prefs.setLanguage(Language.Ru) })
-                        KChip("English", s.language == Language.En, { prefs.setLanguage(Language.En) })
-                    }
+                    LanguagePicker(s.language, s["language"]) { prefs.setLanguage(it) }
                 }
             },
             Block(listOf("settingsScaleTitle", "androidScaleHint")) {

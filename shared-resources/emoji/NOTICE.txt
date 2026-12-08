@@ -1,0 +1,7 @@
+Apple Color Emoji artwork
+
+3787 images, 48px WebP, converted from emoji-datasource-apple 16.0.0
+(https://github.com/iamcal/emoji-data).
+The images are Apple Inc.'s artwork and are not covered by the
+Katsodi licence or by the MIT licence of the emoji-data project.
+They are shown so emoji look the same on every platform.

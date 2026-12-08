@@ -4,6 +4,7 @@ import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import watch.katsodi.app.data.bundled.BundledData
+import watch.katsodi.app.data.bundled.EmojiSplit
 import watch.katsodi.app.data.bundled.Language
 import watch.katsodi.app.data.prefs.Backdrop
 import watch.katsodi.app.data.prefs.ResourceMode
@@ -24,8 +25,34 @@ class BundledDataTest {
     )
 
     @Test
+    fun `Polish is an interface language with its own strings`() {
+        assertEquals("Start", data.strings.get(Language.Pl, "navHome"))
+        assertEquals(Language.Pl, Language.forSystem("pl"))
+        assertEquals(Language.En, Language.forSystem("de"))
+        assertEquals(listOf("🇺🇸", "🇷🇺", "🇵🇱"), Language.entries.map { it.flag })
+    }
+
+    @Test
+    fun `emoji are split into Apple images by their code points`() {
+        val keys = setOf("1f916", "2764", "1f1f5-1f1f1", "1f44d-1f3fd", "1f469-200d-1f4bb", "a9", "31-20e3")
+        assertEquals("2764", EmojiSplit.keyOf("❤️"))
+        assertEquals(
+            listOf(EmojiSplit.Part("hi "), EmojiSplit.Part("🤖", "1f916"), EmojiSplit.Part("!")),
+            EmojiSplit.split("hi 🤖!", keys),
+        )
+        assertEquals(
+            listOf("1f1f5-1f1f1", "1f44d-1f3fd", "1f469-200d-1f4bb", "31-20e3"),
+            EmojiSplit.split("🇵🇱👍🏽👩‍💻1️⃣", keys).map { it.key },
+        )
+        assertEquals(listOf(EmojiSplit.Part("❤️", "2764")), EmojiSplit.split("❤️", keys))
+        // ©, digits and a bare heart stay text.
+        assertEquals(listOf(EmojiSplit.Part("© 1 ❤")), EmojiSplit.split("© 1 ❤", keys))
+    }
+
+    @Test
     fun `both locales have the same keys, including the Android ones`() {
         assertEquals(data.strings.keys(Language.Ru), data.strings.keys(Language.En))
+        assertEquals(data.strings.keys(Language.Pl), data.strings.keys(Language.En))
         listOf(
             "androidAboutApp", "androidSessionOnly", "signUpOnWebsite", "forgotPasswordOnWebsite", "signInWebsiteHint",
             "androidUpdateRequired", "androidDiscordStatus", "androidScaleHint", "androidComingSoon",

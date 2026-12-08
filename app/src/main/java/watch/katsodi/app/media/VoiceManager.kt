@@ -119,7 +119,7 @@ class VoiceService : Service() {
 
     private fun strings(key: String): String {
         val language = preferences.settings.value.language
-            ?: if (java.util.Locale.getDefault().language == "ru") watch.katsodi.app.data.bundled.Language.Ru else watch.katsodi.app.data.bundled.Language.En
+            ?: watch.katsodi.app.data.bundled.Language.forSystem(java.util.Locale.getDefault().language)
         return bundled.strings.get(language, key)
     }
 

@@ -548,7 +548,12 @@ private fun MembersPanel(
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     PersonAvatar(bot.id, bot.displayName, false, vm.images, 32.dp)
                     Spacer(Modifier.width(12.dp))
-                    Text("🤖 " + bot.displayName, color = c.text, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
+                    watch.katsodi.app.ui.components.EmojiText(
+                        "🤖 " + bot.displayName,
+                        color = c.text,
+                        style = MaterialTheme.typography.bodyMedium,
+                        modifier = Modifier.weight(1f),
+                    )
                     Tag(s[if (bot.guest) "roleGuestBot" else "roleRoomBot"])
                 }
             }

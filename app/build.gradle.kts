@@ -25,6 +25,9 @@ val sharedResourceDir: File =
 val posterDirectory: File =
     if (monorepo) repoRoot.resolve("web/public/images/fandoms") else sharedResourceDir.resolve("fandoms")
 val generatedResources = sharedResourceDir.resolve("generated")
+// Apple emoji images (web/scripts/prepare-apple-emoji.mjs), drawn in chat and the language menu.
+val emojiDirectory: File =
+    if (monorepo) repoRoot.resolve("web/public/emoji/apple") else sharedResourceDir.resolve("emoji")
 val bundledAssets = layout.buildDirectory.dir("generated/katsodiAssets")
 
 /** The poster files the fandom catalogue references (others are not bundled). */
@@ -52,6 +55,10 @@ val copyBundledAssets by tasks.registering(Sync::class) {
     from(posterDirectory) {
         include(fandomPosterFiles())
         into("fandoms")
+    }
+    from(emojiDirectory) {
+        include("*.webp", "NOTICE.txt")
+        into("emoji")
     }
 }
 
@@ -91,8 +98,8 @@ android {
         applicationId = "watch.katsodi.app"
         minSdk = 26
         targetSdk = 35
-        versionCode = 2
-        versionName = "0.2.0"
+        versionCode = 3
+        versionName = "0.2.1"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         buildConfigField("String", "KATSODI_API_ORIGIN", "\"https://katsodi.watch\"")
         buildConfigField("boolean", "DEVELOPMENT_ORIGIN", "false")

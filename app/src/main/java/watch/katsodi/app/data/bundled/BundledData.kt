@@ -8,8 +8,18 @@ import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import watch.katsodi.app.domain.Links
 
-/** Interface language. Russian and English, as on the website. */
-enum class Language(val code: String) { Ru("ru"), En("en") }
+/** Interface language, as on the website: its code, flag and own name. */
+enum class Language(val code: String, val flag: String, val nativeName: String) {
+    En("en", "🇺🇸", "English"),
+    Ru("ru", "🇷🇺", "Русский"),
+    Pl("pl", "🇵🇱", "Polski"),
+    ;
+
+    companion object {
+        /** The language for a system language code; English for any other. */
+        fun forSystem(code: String?): Language = entries.firstOrNull { it.code == code } ?: En
+    }
+}
 
 /** The website's `native` strings (assets/generated/strings.json). */
 class StringTable(private val tables: Map<Language, Map<String, String>>) {
