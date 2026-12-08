@@ -16,7 +16,7 @@ jobs:
       KATSODI_KEY_ALIAS: ${{ secrets.KATSODI_KEY_ALIAS }}
       KATSODI_KEY_PASSWORD: ${{ secrets.KATSODI_KEY_PASSWORD }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Signing key
         run: |
           if [ -z "$KATSODI_KEYSTORE_BASE64" ] || [ -z "$KATSODI_KEYSTORE_PASSWORD" ]; then
@@ -25,11 +25,12 @@ jobs:
           fi
           echo "$KATSODI_KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/upload.jks"
           echo "KATSODI_KEYSTORE=$RUNNER_TEMP/upload.jks" >> "$GITHUB_ENV"
-      - uses: actions/setup-java@v4
+      - uses: actions/setup-java@v6
         with:
           distribution: temurin
           java-version: 17
-      - uses: gradle/actions/setup-gradle@v4
+      # v5: v6 moved its caching into a component under separate terms of use.
+      - uses: gradle/actions/setup-gradle@v5
       - run: ./gradlew assembleRelease --stacktrace
       - name: Collect the APKs
         run: |
@@ -39,7 +40,28 @@ jobs:
             cp "app/build/outputs/apk/release/app-$abi-release.apk" "dist/Katsodi-$abi.apk"
           done
           (cd dist && sha256sum *.apk > SHA256SUMS.txt)
-      - uses: softprops/action-gh-release@v2
+      # The app is a beta: the title and the notes say so (katsodi.watch does
+      # too). When it leaves beta, drop " (beta)" and the warning here.
+      - name: Release notes
+        id: notes
+        run: |
+          version=${GITHUB_REF_NAME#v}
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          cat > "$RUNNER_TEMP/notes.md" <<EOF
+          > [!WARNING]
+          > **Beta.** The Android app is in active development, so this download is a beta test.
+
+          Katsodi for Android, version $version.
+
+          Download **Katsodi.apk** on your phone and open it: it works on every device. Android asks once to allow installs from your browser or file manager: allow it, then tap **Install**.
+
+          Smaller APKs for one processor type: **Katsodi-arm64-v8a.apk** (most phones), **Katsodi-armeabi-v7a.apk** (older 32-bit phones), **Katsodi-x86_64.apk** (emulators, Chromebooks). Checksums: **SHA256SUMS.txt**.
+          EOF
+      # Not a pre-release: the download button links to /releases/latest.
+      - uses: softprops/action-gh-release@v3
         with:
+          name: Katsodi ${{ steps.notes.outputs.version }} (beta)
+          body_path: ${{ runner.temp }}/notes.md
           files: dist/*
-          generate_release_notes: true
+          prerelease: false
+          make_latest: true
