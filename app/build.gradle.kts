@@ -98,8 +98,8 @@ android {
         applicationId = "watch.katsodi.app"
         minSdk = 26
         targetSdk = 35
-        versionCode = 3
-        versionName = "0.2.1"
+        versionCode = 4
+        versionName = "0.2.2"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         buildConfigField("String", "KATSODI_API_ORIGIN", "\"https://katsodi.watch\"")
         buildConfigField("boolean", "DEVELOPMENT_ORIGIN", "false")

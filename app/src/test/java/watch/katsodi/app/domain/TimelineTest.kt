@@ -56,37 +56,48 @@ class TimelineTest {
     }
 
     @Test
-    fun `members seek past the learned lead at most every 2 s and never publish`() {
+    fun `members seek only when over 3 s off, waiting longer after each seek that did not help`() {
         val s = sync()
         s.onSnapshot(Playback(true, 10.0, 1))
-        s.onPlayer(state(false, 0.0)) // ready: seek + play (suppressed for 2.5 s)
+        s.onPlayer(state(true, 10.0)) // ready, already there: no seek
         now += 3_000
-        // 13 s expected, at 12.5: the seek missed by 0.5 s (buffering) -> lead 0.4, and a nudge.
-        assertEquals(listOf(SyncAction.Rate(1.1)), s.onPlayer(state(true, 12.5)))
-        now += 500
-        val drift = s.onPlayer(state(true, 5.0))
-        assertEquals(listOf(SyncAction.Rate(1.0), SyncAction.Seek(13.5 + 0.4)), drift.map {
-            if (it is SyncAction.Seek) SyncAction.Seek(Math.round(it.seconds * 1000) / 1000.0) else it
-        })
-        now += 1_000
-        // Within 2 s of the last fix: no new seek even if still off.
-        assertTrue(s.onPlayer(state(true, 5.0)).none { it is SyncAction.Seek })
-        now += 1_500
-        assertTrue(s.onPlayer(state(true, 5.0)).any { it is SyncAction.Seek })
-        assertTrue(s.onPlayer(state(true, 5.0)).none { it is SyncAction.Publish })
+        assertTrue(s.onPlayer(state(true, 13.0)).isEmpty(), "on time")
+        now += 5_000
+        // Stalled at 13 (buffering) while the room is at 18: a catch-up seek.
+        assertEquals(listOf(SyncAction.Seek(18.0)), s.onPlayer(state(true, 13.0)))
+        now += 3_000
+        // The seek did not help (still 7 s behind): the next one waits 16 s, not 8.
+        assertTrue(s.onPlayer(state(true, 14.0)).isEmpty())
+        now += 9_000
+        assertTrue(s.onPlayer(state(true, 23.0)).none { it is SyncAction.Seek }, "12 s later: still waiting")
+        now += 5_000
+        assertTrue(s.onPlayer(state(true, 28.0)).any { it is SyncAction.Seek }, "17 s later")
+        assertTrue(s.onPlayer(state(true, 28.0)).none { it is SyncAction.Publish })
     }
 
     @Test
-    fun `a small drift changes speed, not position`() {
+    fun `a gap under 3 s changes speed at most, never position`() {
         val s = sync()
         s.onSnapshot(Playback(true, 10.0, 1))
         s.onPlayer(state(true, 10.0))
         now += 3_000
-        assertEquals(listOf(SyncAction.Rate(0.9)), s.onPlayer(state(true, 13.5)), "ahead by 0.5 s: slower")
+        assertEquals(listOf(SyncAction.Rate(0.9)), s.onPlayer(state(true, 15.0)), "ahead by 2 s: slower")
         now += 500
-        assertTrue(s.onPlayer(state(true, 13.6)).isEmpty(), "still closing")
+        assertTrue(s.onPlayer(state(true, 14.0)).isEmpty(), "within a second: left as it is")
         now += 500
-        assertEquals(listOf(SyncAction.Rate(1.0)), s.onPlayer(state(true, 14.0)), "on time: normal speed")
+        assertEquals(listOf(SyncAction.Rate(1.0)), s.onPlayer(state(true, 14.1)), "on time: normal speed")
+    }
+
+    @Test
+    fun `a member who seeks away is brought back at once`() {
+        val s = sync()
+        s.onSnapshot(Playback(true, 10.0, 1))
+        s.onPlayer(state(false, 10.0))
+        now += 3_000
+        s.onPlayer(state(true, 13.0))
+        now += 500
+        val back = s.onPlayer(state(true, 60.0))
+        assertEquals(listOf(SyncAction.Seek(13.5)), back)
     }
 
     @Test
@@ -121,14 +132,59 @@ class TimelineTest {
         s.canControl = true
         s.onSnapshot(Playback(true, 50.0, 1))
         s.onPlayer(state(false, 50.0)) // ready: play (suppressed)
-        now += 3_000
-        // Started late: playing at 50.5 while the room is at 53.
+        now += 9_000
+        // Started late: playing at 50.5 while the room is at 59.
         val late = s.onPlayer(state(true, 50.5))
         assertTrue(late.none { it is SyncAction.Publish })
         assertTrue(late.any { it is SyncAction.Seek })
         now += 3_000
         // A stall: the position stays behind; never a seek of the room.
         assertTrue(s.onPlayer(state(true, 53.2)).none { it is SyncAction.Publish })
+    }
+
+    @Test
+    fun `a host's own catch-up seek that lands late is not published`() {
+        val s = sync()
+        s.canControl = true
+        s.onSnapshot(Playback(true, 100.0, 1))
+        s.onPlayer(state(true, 100.0))
+        now += 9_000
+        // Buffered: 6 s behind -> a catch-up seek to 109.
+        assertEquals(listOf(SyncAction.Seek(109.0)), s.onPlayer(state(true, 103.0)))
+        now += 3_000
+        assertTrue(s.onPlayer(state(true, 103.5)).isEmpty(), "still buffering")
+        now += 1_000
+        // The seek lands after the 2.5 s suppression: a jump, but to where the room is.
+        assertTrue(s.onPlayer(state(true, 113.0)).none { it is SyncAction.Publish })
+    }
+
+    @Test
+    fun `a host's pause right after a catch-up seek reaches the room`() {
+        val s = sync()
+        s.canControl = true
+        s.onSnapshot(Playback(true, 100.0, 1))
+        s.onPlayer(state(true, 100.0))
+        now += 9_000
+        assertTrue(s.onPlayer(state(true, 103.0)).any { it is SyncAction.Seek })
+        now += 1_000
+        assertTrue(s.onPlayer(state(true, 110.0)).isEmpty(), "playing again, as asked")
+        now += 500
+        // Pause pressed inside the 2.5 s after the seek: still the host's own pause.
+        assertEquals(listOf(SyncAction.Publish(false, 110.2)), s.onPlayer(state(false, 110.2)))
+    }
+
+    @Test
+    fun `a member's play while the room is paused is undone even right after a sync`() {
+        val s = sync()
+        s.onSnapshot(Playback(false, 40.0, 1))
+        s.onPlayer(state(false, 40.0)) // ready: pause
+        now += 1_000
+        s.onPlayer(state(false, 40.0)) // paused, as asked
+        now += 500
+        // Inside the suppression after the ready, and still undone.
+        assertEquals(listOf(SyncAction.Pause), s.onPlayer(state(true, 40.1)))
+        // The app's own play button does nothing for a member while the room has a timeline.
+        assertTrue(s.toggle().isEmpty())
     }
 
     @Test

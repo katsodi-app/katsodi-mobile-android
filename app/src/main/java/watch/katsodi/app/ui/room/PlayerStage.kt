@@ -29,6 +29,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
@@ -105,7 +106,12 @@ fun PlayerStage(snapshot: RoomSnapshot, vm: RoomViewModel, fullscreen: Boolean, 
                 }
                 else -> {
                     PlayerSurface(vm.playerHost, Modifier.fillMaxSize())
-                    StatusOverlay(ui.status, onRetry = vm.playback::retry, onOpen = { openExternal(context, room.url) })
+                    StatusOverlay(
+                        ui.status,
+                        onRetry = vm.playback::retry,
+                        onOpen = { openExternal(context, room.url) },
+                        onSupport = { openExternal(context, watch.katsodi.app.domain.Links.CONTACT) },
+                    )
                     if (ui.stuck && ui.status == watch.katsodi.app.media.PlayerStatus.Ready) {
                         // The provider loaded the source but will not play it here.
                         Column(
@@ -152,8 +158,32 @@ fun PlayerStage(snapshot: RoomSnapshot, vm: RoomViewModel, fullscreen: Boolean, 
 }
 
 @Composable
-private fun StatusOverlay(status: PlayerStatus, onRetry: () -> Unit, onOpen: () -> Unit) {
+private fun StatusOverlay(status: PlayerStatus, onRetry: () -> Unit, onOpen: () -> Unit, onSupport: () -> Unit) {
     val s = K.strings
+    // Still starting or loading after 10 s: load again, or ask support.
+    val loading = status == PlayerStatus.Starting || status == PlayerStatus.Loading
+    var slow by remember { mutableStateOf(false) }
+    LaunchedEffect(loading) {
+        slow = false
+        if (loading) {
+            kotlinx.coroutines.delay(SLOW_LOAD_MILLIS)
+            slow = true
+        }
+    }
+    if (loading && slow) {
+        Column(
+            Modifier.padding(16.dp).background(Color.Black.copy(alpha = 0.7f), Shapes.small).padding(16.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            Text(s["playerSlow"], color = Color.White, style = MaterialTheme.typography.bodyMedium)
+            Spacer(Modifier.height(8.dp))
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                KButton(s["playerReload"], onRetry, kind = ButtonKind.Primary, icon = "repeat")
+                KButton(s["playerSupport"], onSupport, kind = ButtonKind.Ghost)
+            }
+        }
+        return
+    }
     val (key, action) = when (status) {
         PlayerStatus.Starting -> "playerStarting" to null
         PlayerStatus.Loading -> "playerLoading" to null
@@ -182,11 +212,13 @@ private fun Controls(ui: PlayerUi, vm: RoomViewModel, onFullscreen: () -> Unit) 
     var dragging by remember { mutableStateOf(false) }
     var drag by remember { mutableFloatStateOf(0f) }
     Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-        // Members toggle only their own player; hosts steer the room.
+        // Hosts steer the room; members play on their own only before the room has a timeline.
+        val canToggle = ui.canControl || ui.independent
         KIconButton(
             KIcons.get(if (ui.playing) "pause" else "play", KIcons.Weight.Fill),
-            s[if (ui.playing) "playerPause" else "playerPlay"],
+            if (canToggle) s[if (ui.playing) "playerPause" else "playerPlay"] else s["playerHostOnly"],
             vm.playback::toggle,
+            modifier = Modifier.alpha(if (canToggle) 1f else 0.4f),
             tint = c.lightInk,
             fill = c.light,
         )
@@ -336,3 +368,6 @@ fun ImmersiveEffect(on: Boolean) {
         }
     }
 }
+
+/** A player still starting or loading after this offers to load again and support. */
+private const val SLOW_LOAD_MILLIS = 10_000L

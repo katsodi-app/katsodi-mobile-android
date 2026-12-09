@@ -298,3 +298,36 @@ class PeopleParsersTest {
         assertEquals(212, v[0].durationSeconds)
     }
 }
+
+class RoomPollTest {
+    @Test
+    fun `fast while active or playing, slower while quiet, doubled in low mode`() {
+        assertEquals(3_000L, RoomPoll.delayMillis(0, playing = false, low = false))
+        assertEquals(3_000L, RoomPoll.delayMillis(4, playing = false, low = false))
+        assertEquals(6_000L, RoomPoll.delayMillis(5, playing = false, low = false))
+        assertEquals(10_000L, RoomPoll.delayMillis(15, playing = false, low = false))
+        assertEquals(3_000L, RoomPoll.delayMillis(40, playing = true, low = false), "a host's pause must arrive quickly")
+        assertEquals(20_000L, RoomPoll.delayMillis(15, playing = false, low = true))
+    }
+
+    @Test
+    fun `a moving server time and playing position are a quiet poll`() {
+        fun snapshot(at: String, position: Double, playing: Boolean = true) = RoomSnapshot.parse(
+            Json.parseToJsonElement(
+                """
+                {"serverTime":"$at",
+                 "room":{"id":"${id(1)}","owner_id":"$ME","name":"Night","description":"","format":"video","visibility":"private",
+                         "url":"https://youtu.be/x","art":"moon","fandom_id":"","created_at":"2026-11-30T09:00:00Z","closed_at":null},
+                 "userId":"$ME","joined":true,"mediaEnabled":true,
+                 "members":[{"user_id":"$ME","role":"owner","status":"active"}],
+                 "messages":[],"profiles":[],"invites":[],
+                 "playback":{"state":"${if (playing) "playing" else "paused"}","position":$position,
+                             "updated_at":"2026-11-30T09:59:00Z","source_url":"https://youtu.be/x"}}
+                """.trimIndent(),
+            ) as JsonObject,
+        )!!
+        val first = RoomPoll.quietKey(snapshot("2026-11-30T10:00:00Z", 60.0))
+        assertEquals(first, RoomPoll.quietKey(snapshot("2026-11-30T10:00:30Z", 90.0)))
+        assertFalse(first == RoomPoll.quietKey(snapshot("2026-11-30T10:00:30Z", 90.0, playing = false)))
+    }
+}

@@ -318,8 +318,10 @@ class PlayerHost(private val appContext: Context, private val origin: String) {
         _state.value = state
     }
 
-    /** Retry after a failure or a crash. */
+    /** Retry after a failure, a crash or a load that hangs. */
     fun retry() {
+        // The player page itself never came up: load it again (queued loads run once it is ready).
+        if (!pageReady) webView?.loadUrl(playerUrl)
         val (kind, source, controls) = last ?: return
         loadedKey = null
         load(kind, source, controls)

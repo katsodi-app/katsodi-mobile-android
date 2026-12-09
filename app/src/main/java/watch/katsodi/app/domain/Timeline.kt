@@ -62,16 +62,30 @@ sealed interface SyncAction {
 }
 
 /**
- * Port of desktop PlayerController's rules (spec §8.4): every device follows
- * the shared timeline (hosts too: a host's device that buffered catches up
- * instead of pulling the room back). Further than [SEEK_SECONDS] off, a seek
- * that aims ahead by the learned lead (what the last seek missed by while
- * the player buffered), at most every [FIX_GAP_MILLIS]; closer, a speed of up
- * to 10 % more or less until the gap closes. Hosts publish their own seeks
- * and a play or pause the room does not have yet; a stall is not a seek. A
- * member's own play or pause is undone at once. A programmatic change is never
- * published back (2.5 s suppression); without a timeline everyone watches
- * independently until a host presses play.
+ * Port of desktop PlayerController's rules (spec §8.4); the website
+ * (synced-player.tsx) keeps the same ones. Every device follows the shared
+ * timeline, hosts too (a host's device that buffered catches up instead of
+ * pulling the room back), and a gap of a few seconds is fine: watching
+ * together does not need frame accuracy, and every seek makes a player
+ * buffer, so chasing a small gap made players stutter in place.
+ *
+ * - Further than [SEEK_SECONDS] off: a seek aimed ahead by the learned lead
+ *   (what the last seek missed by while the player buffered). Seeks are
+ *   [FIX_GAP_MILLIS] apart, and each one in a row that did not bring the
+ *   player within reach doubles the wait (up to [MAX_FIX_GAP_MILLIS]).
+ * - Between [NUDGE_SECONDS] and [SEEK_SECONDS]: a speed up to 10 % more or
+ *   less, where the player has one; otherwise the gap stays.
+ * - Hosts publish their own play or pause and a seek that leaves the room's
+ *   position; a jump that lands where the room is (this device's own catch-up
+ *   seek finishing late) is not a seek of the room, so devices never pull
+ *   each other back and forth.
+ * - A member's own play, pause or seek is undone at once.
+ * - Programmatic changes are not read as the person's (2.5 s suppression),
+ *   except a play or pause after the player had already reached the state
+ *   this device asked for: that is the person's own, even right after a
+ *   catch-up seek, so a host's pause is never lost.
+ *
+ * Without a timeline everyone watches independently until a host presses play.
  */
 class TimelineSync(private val clock: () -> Long = System::currentTimeMillis) {
     var canControl = false
@@ -80,6 +94,9 @@ class TimelineSync(private val clock: () -> Long = System::currentTimeMillis) {
     private var appliedStamp = -1L
     private var suppressUntil = 0L
     private var lastDriftFix = Long.MIN_VALUE / 2
+    private var lastRevert = Long.MIN_VALUE / 2
+    /** Catch-up seeks in a row that left the player out of reach. */
+    private var misses = 0
     private var lead = 0.0
     private var measureLead = false
     private var rate = 1.0
@@ -87,6 +104,10 @@ class TimelineSync(private val clock: () -> Long = System::currentTimeMillis) {
     private var lastPosition = 0.0
     /** When the position last moved (a stall at the end counts as ended). */
     private var movedAt = 0L
+    /** The play or pause this device last asked its player for, and whether the player has been seen in it since. */
+    private var commanded: Boolean? = null
+    private var commandedAt = 0L
+    private var reached = false
 
     var ready = false
         private set
@@ -108,6 +129,9 @@ class TimelineSync(private val clock: () -> Long = System::currentTimeMillis) {
         movedAt = 0L
         rate = 1.0
         measureLead = false
+        misses = 0
+        commanded = null
+        reached = false
     }
 
     private fun rateTo(value: Double): List<SyncAction> {
@@ -123,6 +147,21 @@ class TimelineSync(private val clock: () -> Long = System::currentTimeMillis) {
 
     private fun suppressed() = clock() < suppressUntil
 
+    private fun command(play: Boolean) {
+        commanded = play
+        commandedAt = clock()
+        reached = false
+    }
+
+    /** The wait before the next catch-up seek: longer after each one that did not help. */
+    private fun fixGap() = (FIX_GAP_MILLIS shl misses.coerceAtMost(3)).coerceAtMost(MAX_FIX_GAP_MILLIS)
+
+    private fun expectedNow(p: Playback, now: Long): Double {
+        val expected = Playback.expected(p, now - receivedAt)
+        // A timeline left running past the end of the source: not beyond its length.
+        return if (duration > 0 && expected > duration) duration else expected
+    }
+
     /** Each snapshot: the timeline as the server has it. */
     fun onSnapshot(next: Playback?): List<SyncAction> {
         // Each snapshot re-extrapolates to its server time, so the local clock restarts with each new value.
@@ -135,13 +174,14 @@ class TimelineSync(private val clock: () -> Long = System::currentTimeMillis) {
     private fun apply(): List<SyncAction> {
         val p = playback ?: return emptyList()
         appliedStamp = p.stamp
-        var expected = Playback.expected(p, clock() - receivedAt)
-        // A timeline left running past the end of the source: not beyond its length.
-        if (duration > 0 && expected > duration) expected = duration
+        val now = clock()
+        val expected = expectedNow(p, now)
         suppress()
+        command(p.playing)
         val actions = rateTo(1.0).toMutableList()
-        if (abs(expected - position) > SEEK_SECONDS) {
+        if (abs(expected - position) > if (p.playing) SEEK_SECONDS else PAUSED_SEEK_SECONDS) {
             measureLead = p.playing
+            lastDriftFix = now
             actions += SyncAction.Seek(expected + if (p.playing) lead else 0.0)
         }
         actions += if (p.playing) SyncAction.Play else SyncAction.Pause
@@ -160,6 +200,9 @@ class TimelineSync(private val clock: () -> Long = System::currentTimeMillis) {
         lastPosition = state.position
         if (abs(state.position - position) > 0.05 || movedAt == 0L) movedAt = now
         val changedPlaying = state.playing != playing
+        // The player had reached what this device asked for and then changed: the person did it.
+        val own = changedPlaying && reached && commanded != null && state.playing != commanded
+        commanded?.let { if (state.playing == it && now - commandedAt >= SETTLE_MILLIS) reached = true }
         ready = state.ready
         playing = state.playing
         position = if (state.position.isFinite() && state.position >= 0) state.position else 0.0
@@ -175,52 +218,70 @@ class TimelineSync(private val clock: () -> Long = System::currentTimeMillis) {
             movedAt = now
             return listOf(SyncAction.Next)
         }
-        if (suppressed() || !ready) return emptyList()
+        if (!ready || (suppressed() && !own)) return emptyList()
         val p = playback
-        // A host's own actions in the provider's controls become the room's: a seek, or a play or pause
-        // the room does not have yet (a player starting along with the room is following it).
-        if (canControl && (jumped || (changedPlaying && (p == null || p.playing != playing)))) {
-            return listOf(SyncAction.Publish(playing, position))
+        if (canControl) {
+            // A host's own actions in the provider's controls become the room's: a seek away from where
+            // the room is, or a play or pause the room does not have yet (a player starting along with
+            // the room is following it).
+            val away = jumped && (p == null || abs(position - expectedNow(p, now)) > if (p.playing) SEEK_SECONDS else PAUSED_SEEK_SECONDS)
+            if (away || (changedPlaying && (p == null || p.playing != playing))) {
+                commanded = playing
+                reached = true
+                return listOf(SyncAction.Publish(playing, position))
+            }
         }
         p ?: return emptyList()
-        return follow(p, now, changedPlaying)
+        return follow(p, now, changedPlaying, jumped)
     }
 
-    private fun follow(p: Playback, now: Long, changedPlaying: Boolean): List<SyncAction> {
-        var expected = Playback.expected(p, now - receivedAt)
-        if (duration > 0 && expected > duration) expected = duration
-        val due = now - lastDriftFix > FIX_GAP_MILLIS
+    private fun follow(p: Playback, now: Long, changedPlaying: Boolean, jumped: Boolean): List<SyncAction> {
+        val expected = expectedNow(p, now)
         if (p.playing != playing) {
             // A member's own play or pause: the room's state comes back at once.
-            if (canControl || (!changedPlaying && !due)) return emptyList()
-            lastDriftFix = now
+            if (canControl || (!changedPlaying && now - lastRevert < REVERT_GAP_MILLIS)) return emptyList()
+            lastRevert = now
             suppress()
+            command(p.playing)
             val actions = rateTo(1.0).toMutableList()
             if (p.playing) {
-                measureLead = true
-                actions += SyncAction.Seek(expected + lead)
+                if (abs(expected - position) > SEEK_SECONDS) {
+                    measureLead = true
+                    lastDriftFix = now
+                    actions += SyncAction.Seek(expected + lead)
+                }
                 actions += SyncAction.Play
             } else {
                 actions += SyncAction.Pause
             }
             return actions
         }
-        if (!p.playing) return emptyList()
+        if (!p.playing) {
+            // A member's seek while the room is paused goes back to the room's frame.
+            if (canControl || !jumped || abs(expected - position) <= PAUSED_SEEK_SECONDS) return emptyList()
+            suppress()
+            return listOf(SyncAction.Seek(expected))
+        }
         val drift = expected - position // > 0: behind the room
         if (measureLead) {
-            // The first sample after a seek: what it missed by is the lead.
+            // The first sample after a seek: what it missed by is the lead, and whether it helped.
             measureLead = false
-            if (abs(drift) < 3) lead = (lead + drift * 0.8).coerceIn(0.0, MAX_LEAD_SECONDS)
+            if (abs(drift) < SEEK_SECONDS) lead = (lead + drift * 0.8).coerceIn(0.0, MAX_LEAD_SECONDS)
+            misses = if (abs(drift) > SEEK_SECONDS) misses + 1 else 0
         }
         if (abs(drift) > SEEK_SECONDS) {
-            if (!due) return emptyList()
+            // A member who moved the player away is brought back at once; otherwise seeks wait.
+            val memberSeek = jumped && !canControl
+            if (!memberSeek && now - lastDriftFix < fixGap()) return emptyList()
             lastDriftFix = now
             suppress()
+            command(true)
             measureLead = true
             return rateTo(1.0) + SyncAction.Seek(expected + lead)
         }
+        if (abs(drift) <= NUDGE_SECONDS) misses = 0
         return when {
-            abs(drift) > NUDGE_SECONDS -> rateTo(1 + (drift * 0.25).coerceIn(-0.1, 0.1))
+            abs(drift) > NUDGE_SECONDS -> rateTo(1 + (drift * 0.05).coerceIn(-0.1, 0.1))
             abs(drift) < SETTLED_SECONDS -> rateTo(1.0)
             else -> emptyList()
         }
@@ -228,11 +289,13 @@ class TimelineSync(private val clock: () -> Long = System::currentTimeMillis) {
 
     /** The host pressed play or pause in the app: applied locally at once, then published. */
     fun toggle(): List<SyncAction> {
-        if (!ready) return emptyList()
+        // Members follow the room's timeline; they play on their own only before there is one.
+        if (!ready || (!canControl && playback != null)) return emptyList()
         val play = !playing
         val actions = mutableListOf<SyncAction>(if (play) SyncAction.Play else SyncAction.Pause)
         if (canControl) {
             suppress()
+            command(play)
             actions += SyncAction.Publish(play, position)
         }
         return actions
@@ -248,11 +311,18 @@ class TimelineSync(private val clock: () -> Long = System::currentTimeMillis) {
     }
 
     companion object {
-        const val SEEK_SECONDS = 0.75
-        const val NUDGE_SECONDS = 0.2
-        const val SETTLED_SECONDS = 0.08
+        /** Further than this from the room while it plays: a seek. Closer: the gap is fine (or a speed nudge). */
+        const val SEEK_SECONDS = 3.0
+        /** While the room is paused everyone stops on nearly the same frame. */
+        const val PAUSED_SEEK_SECONDS = 1.0
+        const val NUDGE_SECONDS = 1.0
+        const val SETTLED_SECONDS = 0.3
         const val MAX_LEAD_SECONDS = 2.0
-        const val FIX_GAP_MILLIS = 2_000L
+        const val FIX_GAP_MILLIS = 8_000L
+        const val MAX_FIX_GAP_MILLIS = 60_000L
+        const val REVERT_GAP_MILLIS = 1_000L
+        /** A player reported in the asked state this long after the ask has reached it. */
+        const val SETTLE_MILLIS = 800L
         const val SUPPRESS_MILLIS = 2_500L
         const val JUMP_SECONDS = 2.5
         const val BACK_SECONDS = 1.0

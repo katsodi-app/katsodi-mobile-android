@@ -10,6 +10,8 @@ object Links {
     const val TERMS = "$WEBSITE/terms"
     const val PRIVACY = "$WEBSITE/privacy"
     const val COOKIES = "$WEBSITE/cookies"
+    /** Support: the contact page. */
+    const val CONTACT = "$WEBSITE/contact"
     const val SOURCE_WEB = "https://github.com/katsodi-app/katsodi-web"
     const val SOURCE_DESKTOP = "https://github.com/katsodi-app/katsodi-desktop"
     const val SOURCE_LINUX = "https://github.com/katsodi-app/katsodi-linux"

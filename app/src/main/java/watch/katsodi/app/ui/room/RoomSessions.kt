@@ -20,6 +20,7 @@ import watch.katsodi.app.data.prefs.Preferences
 import watch.katsodi.app.data.prefs.ResourceMode
 import watch.katsodi.app.domain.ApiResult
 import watch.katsodi.app.domain.RoomFormat
+import watch.katsodi.app.domain.RoomPoll
 import watch.katsodi.app.domain.RoomSnapshot
 import watch.katsodi.app.media.PlayerHost
 
@@ -92,13 +93,21 @@ class RoomSession(
     private fun startPolling() {
         if (pollJob?.isActive == true) return
         pollJob = scope.launch {
+            // Polls in a row that brought nothing new: slower while the room is quiet.
+            var quiet = 0
+            var lastKey: RoomSnapshot? = null
             while (isActive) {
                 val foreground = ProcessLifecycleOwner.get().lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED)
                 val low = preferences.settings.value.resourceMode == ResourceMode.Low
-                delay(if (!foreground) 10_000 else if (low) 6_000 else 3_000)
+                val playing = _snapshot.value?.playback?.playing == true
+                val wait = RoomPoll.delayMillis(quiet, playing, low)
+                delay(if (!foreground) maxOf(wait, 10_000L) else wait)
                 if (screenVisible) continue
                 when (val result = api.get(ApiPath.of("rooms", roomId))) {
                     is ApiResult.Ok -> RoomSnapshot.parse(result.value)?.let { s ->
+                        val key = RoomPoll.quietKey(s)
+                        quiet = if (key == lastKey) quiet + 1 else 0
+                        lastKey = key
                         if (!s.joined || s.room.closed) onGone() else onSnapshot(s)
                     }
                     is ApiResult.Failed -> if (result.error.code == "not_found" || result.error.code == "access_denied") onGone()

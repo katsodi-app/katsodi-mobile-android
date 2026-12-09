@@ -34,6 +34,7 @@ import watch.katsodi.app.domain.ImageRules
 import watch.katsodi.app.domain.LinkCheck
 import watch.katsodi.app.domain.Links
 import watch.katsodi.app.domain.Message
+import watch.katsodi.app.domain.RoomPoll
 import watch.katsodi.app.domain.RoomSnapshot
 import watch.katsodi.app.domain.Text
 import watch.katsodi.app.ui.Routes
@@ -110,6 +111,9 @@ class RoomViewModel @Inject constructor(
     private val chat = ChatLog()
     private var generation = 0L
     private var pollJob: Job? = null
+    // Polls in a row that brought nothing new (RoomPoll slows down while quiet).
+    private var quietPolls = 0
+    private var lastKey: RoomSnapshot? = null
     private var visible = false
     private var lastUser: String? = null
 
@@ -146,7 +150,8 @@ class RoomViewModel @Inject constructor(
         pollJob = viewModelScope.launch {
             while (isActive) {
                 val low = preferences.settings.value.resourceMode == ResourceMode.Low
-                delay(if (low) 6_000 else 3_000)
+                val playing = _ui.value.snapshot?.playback?.playing == true
+                delay(RoomPoll.delayMillis(quietPolls, playing, low))
                 refresh()
             }
         }
@@ -192,6 +197,9 @@ class RoomViewModel @Inject constructor(
             _ui.update { it.copy(loading = false, errorKey = "errorServer") }
             return
         }
+        val key = RoomPoll.quietKey(snapshot)
+        quietPolls = if (key == lastKey) quietPolls + 1 else 0
+        lastKey = key
         if (snapshot.room.closed) {
             _ui.update { it.copy(loading = false, snapshot = snapshot, errorKey = "roomClosed") }
             return
