@@ -10,11 +10,16 @@ object RoomPoll {
     const val ACTIVE_MILLIS = 3_000L
     const val QUIET_MILLIS = 6_000L
     const val IDLE_MILLIS = 10_000L
+    /** Off the room screen with the app in the background. */
+    const val BACKGROUND_MILLIS = 10_000L
+    /** Quiet polls in a row before each slower step. */
+    const val QUIET_AFTER = 5
+    const val IDLE_AFTER = 15
 
     fun delayMillis(quietPolls: Int, playing: Boolean, low: Boolean): Long {
         val base = when {
-            playing || quietPolls < 5 -> ACTIVE_MILLIS
-            quietPolls < 15 -> QUIET_MILLIS
+            playing || quietPolls < QUIET_AFTER -> ACTIVE_MILLIS
+            quietPolls < IDLE_AFTER -> QUIET_MILLIS
             else -> IDLE_MILLIS
         }
         return if (low) base * 2 else base

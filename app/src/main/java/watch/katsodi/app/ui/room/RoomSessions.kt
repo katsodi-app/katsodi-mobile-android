@@ -101,7 +101,7 @@ class RoomSession(
                 val low = preferences.settings.value.resourceMode == ResourceMode.Low
                 val playing = _snapshot.value?.playback?.playing == true
                 val wait = RoomPoll.delayMillis(quiet, playing, low)
-                delay(if (!foreground) maxOf(wait, 10_000L) else wait)
+                delay(if (!foreground) maxOf(wait, RoomPoll.BACKGROUND_MILLIS) else wait)
                 if (screenVisible) continue
                 when (val result = api.get(ApiPath.of("rooms", roomId))) {
                     is ApiResult.Ok -> RoomSnapshot.parse(result.value)?.let { s ->

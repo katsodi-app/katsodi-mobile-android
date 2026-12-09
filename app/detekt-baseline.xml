@@ -17,7 +17,6 @@
     <ID>ComplexCondition:Text.kt$Text$host == "drive.google.com" &amp;&amp; (driveFile.matches(path) || ((path == "/open" || path == "/uc") &amp;&amp; queryValue(url, "id") != null))</ID>
     <ID>ComplexCondition:Text.kt$Text$host in vkHosts &amp;&amp; (vkVideo.matches(path) || (path == "/video_ext.php" &amp;&amp; queryValue(url, "oid") != null &amp;&amp; queryValue(url, "id") != null &amp;&amp; queryValue(url, "hash") != null))</ID>
     <ID>ComplexCondition:Text.kt$Text$twitchVideo.matches(path) || twitchClip.matches(path) || (channel != null &amp;&amp; channel.groupValues[1].lowercase() !in twitchReserved)</ID>
-    <ID>ComplexCondition:Timeline.kt$TimelineSync$canControl &amp;&amp; (jumped || (changedPlaying &amp;&amp; (p == null || p.playing != playing)))</ID>
     <ID>CyclomaticComplexMethod:Annotations.kt$Annotations$fun apply(marks: List&lt;Mark&gt;, signal: Signal, author: String, trusted: Boolean): List&lt;Mark&gt;</ID>
     <ID>CyclomaticComplexMethod:Annotations.kt$Annotations$fun parse(json: JsonElement?): Signal?</ID>
     <ID>CyclomaticComplexMethod:Annotations.kt$Annotations$private fun parseMark(json: JsonElement): Mark?</ID>
@@ -37,7 +36,6 @@
     <ID>CyclomaticComplexMethod:Text.kt$Text$fun soundKey(value: String): String</ID>
     <ID>CyclomaticComplexMethod:Text.kt$Text$fun syncSource(input: String): String?</ID>
     <ID>CyclomaticComplexMethod:Timeline.kt$TimelineSync$fun onPlayer(state: PlayerState): List&lt;SyncAction&gt;</ID>
-    <ID>CyclomaticComplexMethod:Timeline.kt$TimelineSync$private fun follow(p: Playback, now: Long, changedPlaying: Boolean): List&lt;SyncAction&gt;</ID>
     <ID>CyclomaticComplexMethod:TunePlayer.kt$TunePlayer$private fun watch()</ID>
     <ID>CyclomaticComplexMethod:VoiceManager.kt$VoiceService$private fun show()</ID>
     <ID>ExplicitItLambdaParameter:DrawOverlay.kt${ sum, it -&gt; sum + it.position }</ID>
