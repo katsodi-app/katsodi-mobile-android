@@ -123,6 +123,7 @@ class MediaRulesTest {
             ),
         )!!
         assertEquals(1, s.queue.size)
-        assertEquals(14.0, s.playback!!.position, 1e-9)
+        // The server's position is already moved on to serverTime: it is not extrapolated again.
+        assertEquals(10.0, s.playback!!.position, 1e-9)
     }
 }

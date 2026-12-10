@@ -6,7 +6,6 @@ import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
-import java.time.Instant
 
 class TimelineTest {
     private val url = "https://www.youtube.com/watch?v=dQw4w9WgXcQ"
@@ -18,19 +17,17 @@ class TimelineTest {
     private fun json(text: String) = Json.parseToJsonElement(text) as JsonObject
 
     @Test
-    fun `playback is extrapolated with the server clock`() {
-        val server = Instant.parse("2026-11-30T10:00:10Z").toEpochMilli()
+    fun `the server's extrapolated position is not extrapolated again`() {
+        // The server already moved a playing position on to its response time (10 s after updated_at here).
         val p = Playback.parse(
-            json("""{"state":"playing","position":20,"updated_at":"2026-11-30T10:00:00Z","source_url":"$url"}"""),
+            json("""{"state":"playing","position":30,"updated_at":"2026-11-30T10:00:00Z","source_url":"$url"}"""),
             url,
-            server,
         )!!
         assertEquals(30.0, p.position, 1e-9)
         assertEquals(35.0, Playback.expected(p, 5_000), 1e-9)
         val paused = Playback.parse(
             json("""{"state":"paused","position":20,"updated_at":"2026-11-30T10:00:00Z","source_url":"$url"}"""),
             url,
-            server,
         )!!
         assertEquals(20.0, Playback.expected(paused, 5_000), 1e-9)
     }
@@ -41,10 +38,9 @@ class TimelineTest {
             Playback.parse(
                 json("""{"state":"playing","position":1,"updated_at":"2026-11-30T10:00:00Z","source_url":"https://other"}"""),
                 url,
-                null,
             ),
         )
-        assertNull(Playback.parse(json("""{"state":"stopped","position":1,"updated_at":"x","source_url":"$url"}"""), url, null))
+        assertNull(Playback.parse(json("""{"state":"stopped","position":1,"updated_at":"x","source_url":"$url"}"""), url))
     }
 
     @Test

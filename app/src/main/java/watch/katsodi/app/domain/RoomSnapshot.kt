@@ -111,11 +111,7 @@ data class RoomSnapshot(
                 site = (json["site"] as? JsonObject)?.text("url", 2048)
                     ?.takeIf { it.startsWith("https://") && Links.isOpenable(it) },
                 siteAvailable = json.containsKey("site"),
-                playback = Playback.parse(
-                    json["playback"] as? JsonObject,
-                    room.url,
-                    json.text("serverTime", 40)?.let(Records::parseTimestamp)?.toEpochMilli(),
-                ),
+                playback = Playback.parse(json["playback"] as? JsonObject, room.url),
             )
         }
 

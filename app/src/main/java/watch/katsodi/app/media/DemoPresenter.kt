@@ -9,10 +9,13 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.graphics.Point
+import android.hardware.display.DisplayManager
 import android.media.projection.MediaProjection
 import android.os.Build
 import android.os.Handler
 import android.os.Looper
+import android.view.Display
 import androidx.core.app.NotificationCompat
 import androidx.core.content.ContextCompat
 import dagger.hilt.android.AndroidEntryPoint
@@ -95,6 +98,7 @@ class DemoPresenter(
     private var audio: LocalAudioTrack? = null
     private var audioCapturer: ScreenAudioCapturer? = null
     private var projection: MediaProjection? = null
+    private var rotation: DisplayManager.DisplayListener? = null
     private var beat: Job? = null
     private var events: Job? = null
     private var generation = 0L
@@ -178,7 +182,10 @@ class DemoPresenter(
                     ),
                 )
                 track.startCapture()
-                projection = (track.capturer as? ScreenCapturerAndroid)?.mediaProjection
+                (track.capturer as? ScreenCapturerAndroid)?.let { capturer ->
+                    projection = capturer.mediaProjection
+                    followRotation(capturer, wanted, metrics.widthPixels > metrics.heightPixels)
+                }
                 projection?.registerCallback(projectionStopped, main)
                 val sound = if (wanted.audio) startAudio(next) else null
                 _state.value = ShareState(SharePhase.Sharing, roomId, audio = sound == null && wanted.audio, audioKey = sound)
@@ -284,6 +291,38 @@ class DemoPresenter(
 
     fun clearError() = _state.update { it.copy(errorKey = null) }
 
+    /**
+     * The capture keeps the shape of the screen when the phone turns: it was
+     * sized once, upright, so a sideways screen reached viewers as a small strip
+     * inside an upright frame. The display listener also hears rotations made
+     * while another app is in front, which is what is being shared.
+     */
+    private fun followRotation(capturer: ScreenCapturerAndroid, wanted: ScreenShare.Settings, wide: Boolean) {
+        val displays = context.getSystemService(DisplayManager::class.java) ?: return
+        var landscape = wide
+        val listener = object : DisplayManager.DisplayListener {
+            override fun onDisplayAdded(displayId: Int) = Unit
+            override fun onDisplayRemoved(displayId: Int) = Unit
+            override fun onDisplayChanged(displayId: Int) {
+                if (displayId != Display.DEFAULT_DISPLAY) return
+                val display = displays.getDisplay(displayId) ?: return
+                val size = Point()
+                @Suppress("DEPRECATION")
+                display.getRealSize(size)
+                if (size.x <= 0 || size.y <= 0 || (size.x > size.y) == landscape) return
+                landscape = size.x > size.y
+                val plan = ScreenShare.plan(size.x, size.y, wanted)
+                try {
+                    capturer.changeCaptureFormat(plan.width, plan.height, plan.fps)
+                } catch (_: Exception) {
+                    // The capture is stopping; the share ends on its own.
+                }
+            }
+        }
+        displays.registerDisplayListener(listener, main)
+        rotation = listener
+    }
+
     private fun release() {
         beat?.cancel()
         beat = null
@@ -294,6 +333,8 @@ class DemoPresenter(
         } catch (_: Exception) {
         }
         projection = null
+        rotation?.let { context.getSystemService(DisplayManager::class.java)?.unregisterDisplayListener(it) }
+        rotation = null
         audio?.setAudioBufferCallback(null)
         if (Build.VERSION.SDK_INT >= 29) audioCapturer?.releaseAudioResources()
         audioCapturer = null

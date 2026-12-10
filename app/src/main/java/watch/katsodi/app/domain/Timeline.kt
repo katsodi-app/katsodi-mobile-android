@@ -9,15 +9,17 @@ import kotlin.math.max
 
 /**
  * The room's shared timeline from a snapshot (`playback`: state, position,
- * updated_at, source_url). [position] is already extrapolated to the
- * snapshot's server time with the server's own clock; [stamp] tells changes apart.
+ * updated_at, source_url). The server already extrapolated [position] to its
+ * response time (get_room_playback), so it is used as it is: adding the time
+ * since updated_at again put members ahead by the time since the host's last
+ * action. [stamp] tells changes apart.
  */
 data class Playback(val playing: Boolean, val position: Double, val stamp: Long) {
     companion object {
         const val MAX_SECONDS = 172_800.0
 
         /** Null when there is no timeline, or it belongs to an earlier source. */
-        fun parse(json: JsonObject?, roomUrl: String, serverTimeMillis: Long?): Playback? {
+        fun parse(json: JsonObject?, roomUrl: String): Playback? {
             json ?: return null
             val state = json.text("state", 10)
             if (state != "playing" && state != "paused") return null
@@ -25,8 +27,7 @@ data class Playback(val playing: Boolean, val position: Double, val stamp: Long)
             val position = (json["position"] as? JsonPrimitive)?.takeIf { !it.isString }?.doubleOrNull ?: return null
             if (!position.isFinite() || position < 0 || position > MAX_SECONDS) return null
             val updated = json.text("updated_at", 40)?.let(Records::parseTimestamp)?.toEpochMilli() ?: return null
-            val elapsed = if (state == "playing" && serverTimeMillis != null) max(0L, serverTimeMillis - updated) / 1000.0 else 0.0
-            return Playback(state == "playing", position + elapsed, updated)
+            return Playback(state == "playing", position, updated)
         }
 
         /** Where the room is now, [elapsedMillis] after the snapshot arrived. */
@@ -117,6 +118,12 @@ class TimelineSync(private val clock: () -> Long = System::currentTimeMillis) {
         private set
     var duration = 0.0
         private set
+
+    /** Where the room is now by this device's reckoning (null without a timeline); for the sync log. */
+    val roomNow: Double? get() = playback?.let { expectedAt(it, clock() - receivedAt, duration) }
+
+    /** The catch-up speed last asked of the player; for the sync log. */
+    val speed: Double get() = rate
 
     /** A new source was loaded: everything about the previous one is forgotten. */
     fun reset() {

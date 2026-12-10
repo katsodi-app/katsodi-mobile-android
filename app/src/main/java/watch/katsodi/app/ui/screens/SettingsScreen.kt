@@ -1,5 +1,6 @@
 package watch.katsodi.app.ui.screens
 
+import android.os.Build
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -32,7 +33,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -46,6 +49,7 @@ import watch.katsodi.app.data.prefs.Backdrop
 import watch.katsodi.app.data.prefs.ResourceMode
 import watch.katsodi.app.data.prefs.Settings
 import watch.katsodi.app.domain.Links
+import watch.katsodi.app.domain.SyncLog
 import watch.katsodi.app.domain.Text
 import watch.katsodi.app.ui.ShellViewModel
 import watch.katsodi.app.ui.components.ButtonKind
@@ -76,6 +80,9 @@ fun SettingsScreen(vm: ShellViewModel, onSignIn: () -> Unit, onBack: () -> Unit,
     val auth by vm.auth.collectAsStateWithLifecycle()
     var query by rememberSaveable { mutableStateOf("") }
     val prefs = vm.preferences
+    val clipboard = LocalClipboardManager.current
+    var logging by remember { mutableStateOf(SyncLog.enabled) }
+    var copied by remember { mutableStateOf(false) }
 
     val blocks = listOf(
         "settingsGroupAccount" to listOf(
@@ -172,6 +179,26 @@ fun SettingsScreen(vm: ShellViewModel, onSignIn: () -> Unit, onBack: () -> Unit,
             },
         ),
         "settingsGroupAbout" to listOf(
+            Block(listOf("syncLogTitle", "syncLogHint")) {
+                Group(s["syncLogTitle"], s["syncLogHint"]) {
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        KChip(s["syncLogOn"], logging, {
+                            SyncLog.enabled = true
+                            logging = true
+                        })
+                        KChip(s["syncLogOff"], !logging, {
+                            SyncLog.enabled = false
+                            logging = false
+                        })
+                        KButton(s["syncLogCopy"], {
+                            val header = "Katsodi ${BuildConfig.VERSION_NAME} Android ${Build.VERSION.RELEASE}, UTC times"
+                            clipboard.setText(AnnotatedString(SyncLog.text(header)))
+                            copied = true
+                        }, kind = ButtonKind.Quiet)
+                    }
+                    if (copied) Text(s["syncLogCopied"], color = c.muted, style = MaterialTheme.typography.bodySmall)
+                }
+            },
             Block(listOf("androidAboutApp", "legalTitle", "legalHint", "openSourceTitle", "openSourceHint")) {
                 Group(s.format("androidAboutApp", "version" to BuildConfig.VERSION_NAME), s["legalHint"]) {
                     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {

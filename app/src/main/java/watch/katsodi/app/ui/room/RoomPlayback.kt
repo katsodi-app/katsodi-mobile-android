@@ -18,6 +18,7 @@ import watch.katsodi.app.domain.MediaDetails
 import watch.katsodi.app.domain.PlayPlan
 import watch.katsodi.app.domain.RoomSnapshot
 import watch.katsodi.app.domain.SyncAction
+import watch.katsodi.app.domain.SyncLog
 import watch.katsodi.app.domain.TimelineSync
 import watch.katsodi.app.media.PlayerHost
 import watch.katsodi.app.media.PlayerStatus
@@ -82,7 +83,8 @@ class RoomPlayback(
             it.copy(canControl = next.canModerate, independent = next.playback == null, outside = Text.syncSource(url) == "service")
         }
         refreshLoad()
-        if (shown) execute(sync.onSnapshot(next.playback)) else sync.onSnapshot(next.playback)
+        SyncLog.room(next.playback)
+        if (shown) execute(sync.onSnapshot(next.playback), "room") else sync.onSnapshot(next.playback)
     }
 
     private fun resolve(url: String) {
@@ -113,7 +115,8 @@ class RoomPlayback(
                     if (!shouldPlay) stuckSince = 0L else if (stuckSince == 0L) stuckSince = System.currentTimeMillis()
                     val stuck = stuckSince > 0 && System.currentTimeMillis() - stuckSince > STUCK_MILLIS
                     if (stuck != _ui.value.stuck) _ui.update { it.copy(stuck = stuck) }
-                    execute(sync.onPlayer(state))
+                    SyncLog.player(state, sync.roomNow, sync.speed)
+                    execute(sync.onPlayer(state), "player")
                     _ui.update { it.copy(playing = sync.playing, position = sync.position, duration = sync.duration) }
                     // A playing video room may continue as Picture-in-Picture.
                     watch.katsodi.app.media.PipState.wanted.value = sync.playing &&
@@ -151,13 +154,20 @@ class RoomPlayback(
         if (host.currentGeneration != before) sync.reset()
     }
 
-    fun toggle() = execute(sync.toggle())
+    fun toggle() = execute(sync.toggle(), "button")
 
-    fun seek(seconds: Double) = execute(sync.seek(seconds))
+    fun seek(seconds: Double) = execute(sync.seek(seconds), "slider")
 
     fun retry() = host.retry()
 
-    private fun execute(actions: List<SyncAction>) {
+    /** [why]: what led to the actions (the room's snapshot, the player's report, the person), for the sync log. */
+    private fun execute(actions: List<SyncAction>, why: String) {
+        if (actions.isNotEmpty()) {
+            SyncLog.add(
+                "do ${actions.joinToString(", ") { SyncLog.describe(it) }} after $why" +
+                    " (player ${SyncLog.seconds(sync.position)}, room ${SyncLog.seconds(sync.roomNow)}, host ${sync.canControl})",
+            )
+        }
         for (action in actions) when (action) {
             SyncAction.Play -> host.play()
             SyncAction.Pause -> host.pause()
