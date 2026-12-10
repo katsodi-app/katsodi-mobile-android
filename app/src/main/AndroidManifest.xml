@@ -73,6 +73,13 @@
         <!-- "Stop sharing" in the screen-share notification. -->
         <receiver android:name=".media.ShareStopReceiver" android:exported="false" />
 
+        <!-- A screen share: the projection, with the microphone type while other apps' sound is shared
+             (Android silences an app's recordings in the background otherwise). -->
+        <service
+            android:name=".media.DemoService"
+            android:exported="false"
+            android:foregroundServiceType="mediaProjection|microphone" />
+
         <service
             android:name=".media.VoiceService"
             android:exported="false"

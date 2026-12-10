@@ -153,16 +153,22 @@ class DemoPresenter(
                 events = scope.launch { next.events.collect { onEvent(gen, it) } }
                 next.connect(url, token)
                 if (gen != generation) return@launch
-                val metrics = context.resources.displayMetrics
-                val plan = ScreenShare.plan(metrics.widthPixels, metrics.heightPixels, wanted)
+                // The whole screen as it is turned now (system bars included): the capture has its exact
+                // shape, so viewers get no black bars around it.
+                val size = screenSize()
+                val plan = ScreenShare.plan(size.x, size.y, wanted)
                 val track = next.localParticipant.createScreencastTrack(
-                    name = "demo",
+                    // "demo-phone": viewers show it in a phone frame.
+                    name = "demo-phone",
                     mediaProjectionPermissionResultData = consent,
                     options = LocalVideoTrackOptions(captureParams = VideoCaptureParameter(plan.width, plan.height, plan.fps)),
                 )
                 video = track
-                // Android 14+: the mediaProjection service must run before the projection starts.
-                track.startForegroundService(NOTIFICATION_ID, notification())
+                // Android 14+: the projection service must run before the projection starts; with the
+                // microphone type when sound is shared, or Android silences it in the background.
+                if (!DemoService.start(context, notification(), wanted.audio && hasAudioPermission())) {
+                    error("foreground service")
+                }
                 // H.264 runs on the phone's hardware encoder (every Android device has one; the
                 // website and the Windows app decode it). A screen track otherwise keeps its
                 // resolution and drops frames (VP8 in software held a 1080p phone near 5 fps):
@@ -184,7 +190,7 @@ class DemoPresenter(
                 track.startCapture()
                 (track.capturer as? ScreenCapturerAndroid)?.let { capturer ->
                     projection = capturer.mediaProjection
-                    followRotation(capturer, wanted, metrics.widthPixels > metrics.heightPixels)
+                    followRotation(capturer, wanted, size.x > size.y)
                 }
                 projection?.registerCallback(projectionStopped, main)
                 val sound = if (wanted.audio) startAudio(next) else null
@@ -297,6 +303,19 @@ class DemoPresenter(
      * inside an upright frame. The display listener also hears rotations made
      * while another app is in front, which is what is being shared.
      */
+    /** The main display's full size as it is turned now. */
+    private fun screenSize(): Point {
+        val size = Point()
+        val display = context.getSystemService(DisplayManager::class.java)?.getDisplay(Display.DEFAULT_DISPLAY)
+        @Suppress("DEPRECATION")
+        display?.getRealSize(size)
+        if (size.x <= 0 || size.y <= 0) {
+            val metrics = context.resources.displayMetrics
+            size.set(metrics.widthPixels, metrics.heightPixels)
+        }
+        return size
+    }
+
     private fun followRotation(capturer: ScreenCapturerAndroid, wanted: ScreenShare.Settings, wide: Boolean) {
         val displays = context.getSystemService(DisplayManager::class.java) ?: return
         var landscape = wide
@@ -338,13 +357,14 @@ class DemoPresenter(
         audio?.setAudioBufferCallback(null)
         if (Build.VERSION.SDK_INT >= 29) audioCapturer?.releaseAudioResources()
         audioCapturer = null
-        // The capture first (it stops the projection and LiveKit's service); releasing the room disposes it.
+        // The capture first (it stops the projection); releasing the room disposes it.
         try {
             video?.stop()
         } catch (_: Exception) {
         }
         video = null
         audio = null
+        DemoService.stop(context)
         room?.let {
             try {
                 it.disconnect()
@@ -386,7 +406,6 @@ class DemoPresenter(
 
     companion object {
         private const val CHANNEL = "katsodi.share"
-        private const val NOTIFICATION_ID = 42
     }
 }
 
