@@ -11,7 +11,7 @@
 [![Android](https://img.shields.io/badge/Android-8.0%2B%20·%20API%2026-3ddc84?style=flat-square&logo=android&logoColor=white&labelColor=0d0d10)](#requirements)
 [![Kotlin](https://img.shields.io/badge/Kotlin-2.1%20·%20Compose-7f52ff?style=flat-square&logo=kotlin&logoColor=white&labelColor=0d0d10)](#tech-stack)
 [![Discord](https://img.shields.io/badge/Discord-community-5865f2?style=flat-square&logo=discord&logoColor=white&labelColor=0d0d10)](https://discord.gg/hDpZq49wCU)
-[![License](https://img.shields.io/badge/license-MIT-534dff?style=flat-square&labelColor=0d0d10)](./LICENSE)
+[![License](https://img.shields.io/badge/license-AGPL--3.0-534dff?style=flat-square&labelColor=0d0d10)](./LICENSE)
 
 [Download](#download) • [Preview](#preview) • [Features](#features) • [Tech stack](#tech-stack) • [Architecture](#architecture) • [Getting started](#getting-started) • [Building](#building) • [Other platforms](#other-platforms) • [License](#license)
 
@@ -226,7 +226,7 @@ Ideas, bug reports and pull requests are welcome in [Issues](https://github.com/
 
 ## License
 
-**The code is released under the [MIT License](./LICENSE).**
+**The code is released under the [GNU AGPL-3.0](./LICENSE) with additional terms:** keep the author attribution "Based on Katsodi by Veracept" in the interface and the sources, mark a modified version as different from the original, and do not use the Katsodi name or logo. A modified version you distribute or run for others must be open under the same licence.
 
 - **Covered:** the Kotlin sources, build scripts and tests.
 - **Not covered:** posters, covers and other images in `shared-resources/fandoms`, and the fonts in `shared-resources/fonts` (SIL Open Font License, see the licence files next to them). They belong to their owners; the sources are listed on [katsodi.watch/credits](https://katsodi.watch/credits).
