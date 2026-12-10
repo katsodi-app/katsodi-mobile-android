@@ -220,13 +220,13 @@ There is no iOS version yet.
 
 ## Contributing
 
-Ideas, bug reports and pull requests are welcome in [Issues](https://github.com/katsodi-app/katsodi-mobile-android/issues). For bugs, include your Android version, device and the steps that led to it. Join the community on [Discord](https://discord.gg/hDpZq49wCU).
+Ideas, bug reports and pull requests are welcome in [Issues](https://github.com/katsodi-app/katsodi-mobile-android/issues); see [CONTRIBUTING.md](./CONTRIBUTING.md), and report security problems privately as [SECURITY.md](./SECURITY.md) describes. For bugs, include your Android version, device and the steps that led to it. Join the community on [Discord](https://discord.gg/hDpZq49wCU).
 
 ---
 
 ## License
 
-**The code is released under the [GNU AGPL-3.0](./LICENSE) with additional terms:** keep the author attribution "Based on Katsodi by Veracept" in the interface and the sources, mark a modified version as different from the original, and do not use the Katsodi name or logo. A modified version you distribute or run for others must be open under the same licence.
+**The code is released under the [GNU AGPL-3.0](./LICENSE) with the additional terms in [NOTICE](./NOTICE):** keep the author attribution "Based on Katsodi by Veracept" in the interface and the sources, mark a modified version as different from the original, and do not use the Katsodi name or logo. A modified version you distribute or run for others must be open under the same licence.
 
 - **Covered:** the Kotlin sources, build scripts and tests.
 - **Not covered:** posters, covers and other images in `shared-resources/fandoms`, and the fonts in `shared-resources/fonts` (SIL Open Font License, see the licence files next to them). They belong to their owners; the sources are listed on [katsodi.watch/credits](https://katsodi.watch/credits).
