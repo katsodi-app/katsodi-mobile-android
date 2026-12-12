@@ -12,20 +12,21 @@ class MusicTest {
     private fun track(n: Int, url: String = "https://soundcloud.com/a/t$n") = Track("t$n", n, "T$n", listOf("A"), url, "", 0, 100)
 
     @Test
-    fun `library shelves in order`() {
+    fun `library shelves in order, Spotify's top 150 last and its week left out`() {
         val json = Json.parseToJsonElement(
             """{"chart":{"checked":"2026-11-08","tracks":[{"rank":1,"slug":"x","title":"Blinding Lights","artists":["The Weeknd"],"spotifyId":"3iRwigDWGH0z3R3wFmYmBW","cover":"https://i/x"}]},
                "charts":[{"provider":"youtube","status":"stale","checked":"c","tracks":[{"id":"y","rank":1,"title":"Y","artists":[],"url":"https://www.youtube.com/watch?v=dQw4w9WgXcQ"}]},
+                         {"provider":"spotify","checked":"c","tracks":[{"id":"w","rank":1,"title":"W","artists":["A"],"url":"https://open.spotify.com/track/3iRwigDWGH0z3R3wFmYmBW"}]},
                          {"provider":"evil","tracks":[{"title":"Z"}]}],
                "collections":{"popular":{"checked":"c","tracks":[{"id":"s","rank":1,"title":"S","artists":["A"],"url":"https://soundcloud.com/a/b","duration":180}]},
                               "trending":{"checked":"c","tracks":[]}}}""",
         ) as JsonObject
         val shelves = MusicLibrary.parse(json)
-        assertEquals(listOf("alltime", "chart-youtube", "popular"), shelves.map { it.key })
-        assertEquals("https://open.spotify.com/track/3iRwigDWGH0z3R3wFmYmBW", shelves[0].tracks[0].url)
-        assertEquals("spotify", shelves[0].tracks[0].kind)
-        assertTrue(shelves[1].stale)
-        assertEquals(180, shelves[2].tracks[0].durationSeconds)
+        assertEquals(listOf("chart-youtube", "popular", "alltime"), shelves.map { it.key })
+        assertEquals("https://open.spotify.com/track/3iRwigDWGH0z3R3wFmYmBW", shelves[2].tracks[0].url)
+        assertEquals("spotify", shelves[2].tracks[0].kind)
+        assertTrue(shelves[0].stale)
+        assertEquals(180, shelves[1].tracks[0].durationSeconds)
     }
 
     @Test

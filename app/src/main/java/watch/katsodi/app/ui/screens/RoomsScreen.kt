@@ -74,7 +74,7 @@ private fun ForYouRow(
 }
 
 /** The reason as words; the category key is a category's own name string. */
-private fun reasonText(
+internal fun reasonText(
     s: watch.katsodi.app.ui.theme.Strings,
     pick: watch.katsodi.app.data.rooms.RoomsRepository.Pick,
     bundled: watch.katsodi.app.data.bundled.BundledData,
@@ -196,6 +196,7 @@ fun RoomsScreen(vm: ShellViewModel, onRoom: (String) -> Unit, onCreate: () -> Un
                     onOpen = { onRoom(room.id) },
                     onToggleSaved = { vm.toggleSaved(room) },
                     people = state.live[room.id] ?: 0,
+                    modifier = Modifier.animateItem(),
                 )
             }
             else -> item(span = { GridItemSpan(maxLineSpan) }) {

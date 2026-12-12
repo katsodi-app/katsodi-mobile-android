@@ -32,6 +32,7 @@ import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
@@ -42,6 +43,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import watch.katsodi.app.domain.Lyrics
+import watch.katsodi.app.domain.MusicMode
 import watch.katsodi.app.domain.MusicRoomRules
 import watch.katsodi.app.domain.RoomSnapshot
 import watch.katsodi.app.domain.Text as TextRules
@@ -64,6 +66,8 @@ fun MusicRoomBar(snapshot: RoomSnapshot, vm: RoomViewModel, onOpen: () -> Unit) 
     val s = K.strings
     val ui by vm.playback.ui.collectAsStateWithLifecycle()
     val details = ui.details
+    // The album cover flows behind the whole room (desktop: the cover field).
+    watch.katsodi.app.ui.shell.ScreenAmbient(details?.cover?.takeIf(String::isNotEmpty))
     Column {
         Row(
             Modifier.fillMaxWidth().background(c.raised, Shapes.card)
@@ -79,14 +83,22 @@ fun MusicRoomBar(snapshot: RoomSnapshot, vm: RoomViewModel, onOpen: () -> Unit) 
             Spacer(Modifier.width(10.dp))
             Column(Modifier.weight(1f)) {
                 Text(
-                    details?.title ?: if (snapshot.room.url.isBlank()) s["musicRoomNothing"] else TextRules.parse(snapshot.room.url)?.host.orEmpty(),
+                    details?.title ?: (if (ui.personal) ui.ownUrl.orEmpty() else snapshot.room.url).let { url ->
+                        if (url.isBlank()) s["musicRoomNothing"] else TextRules.parse(url)?.host.orEmpty()
+                    },
                     color = c.text,
                     style = MaterialTheme.typography.titleSmall,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
                 Text(
-                    if (ui.stuck) s["playerFailed"] else details?.author.orEmpty(),
+                    when {
+                        ui.stuck -> s["playerFailed"]
+                        // "Everyone their own": what plays is this person's alone.
+                        ui.personal && ui.ownChosen -> listOf(s["playingForMe"], details?.author.orEmpty()).filter(String::isNotBlank).joinToString(" · ")
+                        ui.personal -> s["ownMusicEmpty"]
+                        else -> details?.author.orEmpty()
+                    },
                     color = if (ui.stuck) c.warning else c.muted,
                     style = MaterialTheme.typography.bodySmall,
                     maxLines = 1,
@@ -101,9 +113,66 @@ fun MusicRoomBar(snapshot: RoomSnapshot, vm: RoomViewModel, onOpen: () -> Unit) 
                     fill = c.light,
                 )
             }
-            if (snapshot.canModerate && snapshot.queue.isNotEmpty()) {
+            if (ui.personal && snapshot.queue.isNotEmpty()) {
+                KIconButton(KIcons.get("next", KIcons.Weight.Fill), s["musicRoomNext"], vm.playback::nextOwn)
+            } else if (!ui.personal && snapshot.canModerate && snapshot.queue.isNotEmpty()) {
                 KIconButton(KIcons.get("next", KIcons.Weight.Fill), s["musicRoomNext"], { vm.playNow(snapshot.queue.first().id) })
             }
+        }
+    }
+}
+
+/**
+ * Owner and moderators of a music room: one shared player, or everyone their
+ * own (migration 3400). The change reaches everyone with the room.
+ */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun MusicModeSetting(snapshot: RoomSnapshot, vm: RoomViewModel, busy: Boolean) {
+    val c = K.colors
+    val s = K.strings
+    val own = snapshot.room.musicMode == MusicMode.Own
+    Column(Modifier.fillMaxWidth().background(c.raised, Shapes.card).padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Text(s["musicModeSetting"], color = c.text, style = MaterialTheme.typography.titleSmall)
+        Text(s["musicModeSettingHint"], color = c.muted, style = MaterialTheme.typography.bodySmall)
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            KButton(
+                s["musicModeSynced"],
+                { vm.setMusicMode(MusicMode.Synced) },
+                kind = if (!own) ButtonKind.Accent else ButtonKind.Ghost,
+                icon = "friends",
+                enabled = !busy && own,
+            )
+            KButton(
+                s["musicModeOwn"],
+                { vm.setMusicMode(MusicMode.Own) },
+                kind = if (own) ButtonKind.Accent else ButtonKind.Ghost,
+                icon = "headphones",
+                enabled = !busy && !own,
+            )
+        }
+        // Members add and play tracks, or only the hosts do (migration 3500). The queue stays.
+        Row(
+            Modifier.fillMaxWidth().toggleable(snapshot.room.membersQueue, enabled = !busy, role = Role.Switch) { vm.setMembersQueue(it) },
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Column(Modifier.weight(1f)) {
+                Text(s["membersQueue"], color = c.text, style = MaterialTheme.typography.titleSmall)
+                Text(s["membersQueueHint"], color = c.muted, style = MaterialTheme.typography.bodySmall)
+            }
+            Spacer(Modifier.width(12.dp))
+            androidx.compose.material3.Switch(
+                checked = snapshot.room.membersQueue,
+                onCheckedChange = null,
+                enabled = !busy,
+                colors = androidx.compose.material3.SwitchDefaults.colors(
+                    checkedTrackColor = c.accent,
+                    checkedThumbColor = c.accentInk,
+                    uncheckedTrackColor = c.sunken,
+                    uncheckedThumbColor = c.muted,
+                    uncheckedBorderColor = c.line,
+                ),
+            )
         }
     }
 }
@@ -115,6 +184,9 @@ fun MusicRoomPanel(snapshot: RoomSnapshot, vm: RoomViewModel, busy: Boolean) {
     val c = K.colors
     val s = K.strings
     val tracks by vm.tracks.collectAsStateWithLifecycle()
+    val player by vm.playback.ui.collectAsStateWithLifecycle()
+    // "Everyone their own": the queue is shared, a track plays only on this device, for anyone.
+    val own = snapshot.room.ownMusic
     var query by remember { mutableStateOf("") }
     var adding by remember { mutableStateOf(false) }
     var link by remember { mutableStateOf("") }
@@ -153,17 +225,26 @@ fun MusicRoomPanel(snapshot: RoomSnapshot, vm: RoomViewModel, busy: Boolean) {
                 }
             }
         }
+        if (snapshot.canModerate && !snapshot.room.closed) MusicModeSetting(snapshot, vm, busy)
+        if (own) Text(s[if (player.ownChosen) "ownMusicHint" else "ownMusicEmpty"], color = c.muted, style = MaterialTheme.typography.bodySmall)
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            if (snapshot.canModerate) {
+            if (own) {
+                KButton(s["musicRoomPlayAll"], vm::playAll, kind = ButtonKind.Primary, icon = "play", enabled = snapshot.queue.isNotEmpty())
+            } else if (snapshot.canModerate) {
                 KButton(s["musicRoomPlayAll"], vm::playAll, kind = ButtonKind.Primary, icon = "play", enabled = !busy && snapshot.queue.isNotEmpty())
+            }
+            if (snapshot.canModerate) {
                 KButton(s["musicRoomMix"], { mixing = true }, icon = "shuffle", enabled = !busy)
             }
-            KButton(s["addMusicTitle"], { adding = !adding }, icon = "plus")
+            if (snapshot.canAddQueue) KButton(s["addMusicTitle"], { adding = !adding }, icon = "plus")
             if (snapshot.canModerate && MusicRoomRules.duplicates(snapshot.queue).isNotEmpty()) {
                 KButton(s["musicRoomDedupe"], vm::dedupe, kind = ButtonKind.Quiet, enabled = !busy)
             }
         }
-        if (adding) {
+        if (!snapshot.canAddQueue) {
+            Text(s[if (own) "membersQueueClosedOwn" else "membersQueueClosed"], color = c.muted, style = MaterialTheme.typography.bodySmall)
+        }
+        if (adding && snapshot.canAddQueue) {
             Text(s["addMusicAbout"], color = c.muted, style = MaterialTheme.typography.bodySmall)
             Row(verticalAlignment = Alignment.CenterVertically) {
                 KTextField(link, { link = it.trim() }, s["musicRoomAdd"], Modifier.weight(1f), icon = "link", maxLength = 2048)
@@ -189,15 +270,22 @@ fun MusicRoomPanel(snapshot: RoomSnapshot, vm: RoomViewModel, busy: Boolean) {
         rows.forEach { item ->
             val d = tracks[item.id]
             val mine = item.addedBy == snapshot.userId
-            Row(
-                Modifier.fillMaxWidth().clickable(enabled = snapshot.canModerate && !busy, role = Role.Button) { vm.playNow(item.id) }.padding(vertical = 4.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
+            val playingHere = own && player.ownItem == item.id
+            val rowModifier = if (own) {
+                Modifier.fillMaxWidth()
+                    .background(if (playingHere) c.raised else androidx.compose.ui.graphics.Color.Transparent, Shapes.card)
+                    .clickable(role = Role.Button, onClickLabel = s[if (playingHere) "playingForMe" else "playForMe"]) { vm.playback.playOwn(item) }
+                    .padding(vertical = 4.dp)
+            } else {
+                Modifier.fillMaxWidth().clickable(enabled = snapshot.canModerate && !busy, role = Role.Button) { vm.playNow(item.id) }.padding(vertical = 4.dp)
+            }
+            Row(rowModifier, verticalAlignment = Alignment.CenterVertically) {
                 Cover(d?.cover, Modifier.size(52.dp))
                 Spacer(Modifier.width(12.dp))
                 Column(Modifier.weight(1f)) {
                     Text(d?.title ?: TextRules.parse(item.url)?.host.orEmpty(), color = c.text, style = MaterialTheme.typography.titleSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     Text(d?.author.orEmpty(), color = c.muted, style = MaterialTheme.typography.bodySmall, maxLines = 1)
+                    if (playingHere) Text(s["playingForMe"], color = c.accent, style = MaterialTheme.typography.labelSmall)
                     names[item.addedBy]?.let { Text(s.format("musicRoomAddedBy", "name" to it), color = c.faint, style = MaterialTheme.typography.labelSmall) }
                 }
                 d?.durationSeconds?.takeIf { it > 0 }?.let { Text(duration(it.toInt()), color = c.muted, style = MaterialTheme.typography.labelSmall) }
@@ -212,96 +300,51 @@ fun MusicRoomPanel(snapshot: RoomSnapshot, vm: RoomViewModel, busy: Boolean) {
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun MusicRoomPlayerSheet(snapshot: RoomSnapshot, vm: RoomViewModel, onDismiss: () -> Unit) {
-    val c = K.colors
     val s = K.strings
     val context = LocalContext.current
     val ui by vm.playback.ui.collectAsStateWithLifecycle()
     val details = ui.details
-    var lyrics by remember(details?.title) { mutableStateOf<Lyrics?>(null) }
-    var lyricsDone by remember(details?.title) { mutableStateOf(false) }
-    var showLyrics by remember { mutableStateOf(false) }
-    var dragging by remember { mutableStateOf(false) }
-    var drag by remember { mutableFloatStateOf(0f) }
-    LaunchedEffect(details?.title, showLyrics) {
-        if (!showLyrics || details == null || lyricsDone) return@LaunchedEffect
-        lyrics = vm.lyrics(details)
-        lyricsDone = true
-    }
-    ModalBottomSheet(onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true), containerColor = c.surfaceElevated) {
-        Column(Modifier.fillMaxWidth().padding(horizontal = 24.dp).padding(bottom = 24.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            if (!showLyrics) Cover(details?.cover, Modifier.widthIn(max = 300.dp).fillMaxWidth().aspectRatio(1f))
-            Text(details?.title ?: s["musicRoomNothing"], color = c.text, style = MaterialTheme.typography.headlineSmall, maxLines = 2, overflow = TextOverflow.Ellipsis)
-            Text(details?.author.orEmpty(), color = c.muted, style = MaterialTheme.typography.bodyLarge, maxLines = 1)
-            if (TextRules.syncSource(snapshot.room.url) == "spotify") Text(s["musicRoomSpotifyNote"], color = c.faint, style = MaterialTheme.typography.bodySmall)
-            if (showLyrics) {
-                LyricsView(lyrics, lyricsDone, ui.position, Modifier.fillMaxWidth().height(320.dp))
+    val white = androidx.compose.ui.graphics.Color.White
+    val dim = white.copy(alpha = 0.6f)
+    val source = if (ui.personal) ui.ownUrl.orEmpty() else snapshot.room.url
+    val note = listOfNotNull(
+        s[if (ui.ownChosen) "playingForMe" else "ownMusicEmpty"].takeIf { ui.personal },
+        s["musicRoomSpotifyNote"].takeIf { TextRules.syncSource(source) == "spotify" },
+    ).joinToString(" · ").ifEmpty { null }
+    watch.katsodi.app.ui.music.FullPlayer(
+        cover = details?.cover,
+        title = details?.title ?: s["musicRoomNothing"],
+        artist = details?.author.orEmpty(),
+        position = ui.position,
+        duration = ui.duration,
+        canSeek = ui.canControl && ui.duration > 0,
+        onSeek = vm.playback::seek,
+        lyricsKey = details?.let { it.title + "\u0000" + it.author }.orEmpty(),
+        loadLyrics = { details?.let { vm.lyrics(it) } },
+        onDismiss = onDismiss,
+        note = note,
+        transport = {
+            if (ui.personal && snapshot.queue.isNotEmpty()) {
+                KIconButton(KIcons.get("next", KIcons.Weight.Fill), s["musicRoomNext"], vm.playback::nextOwn, tint = white)
+            } else if (!ui.personal && snapshot.canModerate && snapshot.queue.isNotEmpty()) {
+                KIconButton(KIcons.get("next", KIcons.Weight.Fill), s["musicRoomNext"], { vm.playNow(snapshot.queue.first().id) }, tint = white)
             }
-            watch.katsodi.app.ui.components.KSlider(
-                value = if (dragging) drag else ui.position.toFloat().coerceIn(0f, ui.duration.toFloat().coerceAtLeast(1f)),
-                onValueChange = { dragging = true; drag = it },
-                onValueChangeFinished = { dragging = false; vm.playback.seek(drag.toDouble()) },
-                valueRange = 0f..ui.duration.toFloat().coerceAtLeast(1f),
-                enabled = ui.canControl && ui.duration > 0,
+            KIconButton(
+                KIcons.get(if (ui.playing) "pause" else "play", KIcons.Weight.Fill),
+                s[if (ui.playing) "tunePause" else "tunePlay"],
+                vm.playback::toggle,
+                tint = androidx.compose.ui.graphics.Color.Black,
+                fill = white,
             )
-            Row(Modifier.fillMaxWidth()) {
-                Text(duration(ui.position.toInt()), color = c.muted, style = MaterialTheme.typography.labelSmall, modifier = Modifier.weight(1f))
-                Text(duration(ui.duration.toInt()), color = c.muted, style = MaterialTheme.typography.labelSmall)
-            }
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                KIconButton(KIcons.get("text"), s["musicRoomLyrics"], { showLyrics = !showLyrics }, tint = if (showLyrics) c.accent else c.muted)
+            if (source.isNotBlank()) {
                 KIconButton(
-                    KIcons.get(if (ui.playing) "pause" else "play", KIcons.Weight.Fill),
-                    s[if (ui.playing) "tunePause" else "tunePlay"],
-                    vm.playback::toggle,
-                    tint = c.lightInk,
-                    fill = c.light,
+                    KIcons.get("plus"),
+                    s.format("playerKeepTrack", "provider" to (details?.provider ?: TextRules.parse(source)?.host.orEmpty())),
+                    { openExternal(context, source) },
+                    tint = dim,
                 )
-                if (snapshot.canModerate && snapshot.queue.isNotEmpty()) {
-                    KIconButton(KIcons.get("next", KIcons.Weight.Fill), s["musicRoomNext"], { vm.playNow(snapshot.queue.first().id) })
-                }
-                if (snapshot.room.url.isNotBlank()) {
-                    KIconButton(
-                        KIcons.get("plus"),
-                        s.format("playerKeepTrack", "provider" to (details?.provider ?: TextRules.parse(snapshot.room.url)?.host.orEmpty())),
-                        { openExternal(context, snapshot.room.url) },
-                        tint = c.muted,
-                    )
-                }
             }
-        }
-    }
+        },
+    )
 }
 
-@Composable
-private fun LyricsView(lyrics: Lyrics?, done: Boolean, position: Double, modifier: Modifier) {
-    val c = K.colors
-    val s = K.strings
-    when {
-        !done -> Text(s["lyricsLoading"], color = c.muted, modifier = modifier)
-        lyrics == null -> Text(s["lyricsNone"], color = c.muted, modifier = modifier)
-        lyrics.instrumental -> Text(s["lyricsInstrumental"], color = c.muted, modifier = modifier)
-        lyrics.synced.isEmpty() -> Column(modifier) {
-            Text(lyrics.plain ?: s["lyricsNone"], color = c.text, style = MaterialTheme.typography.bodyLarge)
-        }
-        else -> {
-            val current = lyrics.lineAt(position)
-            val list = rememberLazyListState()
-            LaunchedEffect(current) { if (current >= 0) list.animateScrollToItem((current - 2).coerceAtLeast(0)) }
-            Column(modifier) {
-                LazyColumn(Modifier.weight(1f), state = list) {
-                    itemsIndexed(lyrics.synced) { i, (_, text) ->
-                        // Inactive lines at 30 % opacity, the sung line full.
-                        val alpha by animateFloatAsState(if (i == current) 1f else 0.3f, label = "line")
-                        Text(
-                            text.ifBlank { "♪" },
-                            color = c.text,
-                            style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold),
-                            modifier = Modifier.alpha(alpha).padding(vertical = 6.dp),
-                        )
-                    }
-                }
-                Text(s["lyricsSource"], color = c.faint, style = MaterialTheme.typography.labelSmall)
-            }
-        }
-    }
-}

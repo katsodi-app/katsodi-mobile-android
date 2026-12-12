@@ -115,7 +115,7 @@ fun SearchScreen(
     val fandomMatches = if (!typed) emptyList() else vm.bundled.fandoms.filter { Text.matchesSearch(query, listOf(it.name)) }
     val limit = if (tab == SearchTab.All) 8 else Int.MAX_VALUE
 
-    Column(Modifier.fillMaxSize().background(c.background).statusBarsPadding().imePadding()) {
+    Column(Modifier.fillMaxSize().statusBarsPadding().imePadding()) {
         Row(Modifier.fillMaxWidth().padding(start = 4.dp, end = gutter()), verticalAlignment = Alignment.CenterVertically) {
             KIconButton(KIcons.get("back"), s["close"], onClose)
             KTextField(

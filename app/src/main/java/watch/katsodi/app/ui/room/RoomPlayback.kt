@@ -15,6 +15,9 @@ import watch.katsodi.app.data.api.ApiPath
 import watch.katsodi.app.domain.ApiResult
 import watch.katsodi.app.domain.Embeds
 import watch.katsodi.app.domain.MediaDetails
+import watch.katsodi.app.domain.OwnMusic
+import watch.katsodi.app.domain.OwnTrack
+import watch.katsodi.app.domain.QueueItem
 import watch.katsodi.app.domain.PlayPlan
 import watch.katsodi.app.domain.RoomSnapshot
 import watch.katsodi.app.domain.SyncAction
@@ -40,6 +43,14 @@ data class PlayerUi(
     val publishing: Boolean = false,
     /** Ready but not starting although the room plays (a track the provider will not embed). */
     val stuck: Boolean = false,
+    /** An "own" music room: this device plays for itself, nothing is followed or published. */
+    val personal: Boolean = false,
+    /** Personal: the queue item playing here (null: none, or a link no longer queued). */
+    val ownItem: String? = null,
+    /** Personal: a track was chosen on this device. */
+    val ownChosen: Boolean = false,
+    /** Personal: the link playing here. */
+    val ownUrl: String? = null,
 )
 
 /**
@@ -47,11 +58,15 @@ data class PlayerUi(
  * PlayerHost while the stage is shown, applies the room's timeline and
  * publishes a host's actions. Owned by one RoomViewModel.
  */
+@Suppress("TooManyFunctions") // One owner for the player's lifecycle, timeline and actions.
 class RoomPlayback(
     private val roomId: String,
     private val api: ApiClient,
     private val host: PlayerHost,
     private val scope: CoroutineScope,
+    /** The track this device last played for itself in this room ("own" music rooms). */
+    private val loadOwn: suspend () -> OwnTrack? = { null },
+    private val saveOwn: (OwnTrack?) -> Unit = {},
 ) {
     private val sync = TimelineSync()
     private val _ui = MutableStateFlow(PlayerUi())
@@ -68,10 +83,48 @@ class RoomPlayback(
     private var publishing = false
     private var pending: SyncAction.Publish? = null
 
+    /** An "own" music room (migration 3400): the room's timeline is neither followed nor published. */
+    private var personal = false
+    private var ownTrack: OwnTrack? = null
+    /** A track was chosen here (or the saved one was read): the saved one no longer replaces it. */
+    private var ownSettled = false
+    /** A track picked for oneself starts by itself once its player is ready. */
+    private var autoStart = false
+
+    init {
+        scope.launch {
+            val saved = runCatching { loadOwn() }.getOrNull()
+            if (ownSettled) return@launch
+            ownSettled = true
+            ownTrack = saved
+            if (snapshot != null) updateSource()
+        }
+    }
+
     fun onSnapshot(next: RoomSnapshot) {
         snapshot = next
-        sync.canControl = next.canModerate
-        val url = if (next.joined && !next.room.closed) next.room.url else ""
+        val wasPersonal = personal
+        personal = next.room.ownMusic
+        // Personal: this device is its own host, without a room timeline.
+        sync.canControl = personal || next.canModerate
+        if (personal != wasPersonal) sync.reset()
+        val timeline = if (personal) null else next.playback
+        updateSource()
+        _ui.update { it.copy(canControl = personal || next.canModerate, independent = timeline == null) }
+        SyncLog.room(timeline)
+        if (shown) execute(sync.onSnapshot(timeline), "room") else sync.onSnapshot(timeline)
+    }
+
+    /** What plays here: the room's source, or in an "own" music room this device's own track. */
+    private fun sourceOf(s: RoomSnapshot): String = when {
+        !s.joined || s.room.closed -> ""
+        personal -> ownTrack?.url.orEmpty()
+        else -> s.room.url
+    }
+
+    private fun updateSource() {
+        val s = snapshot ?: return
+        val url = sourceOf(s)
         if (url != embedFor) {
             embedFor = url
             embedUrl = null
@@ -80,15 +133,31 @@ class RoomPlayback(
             if (url.isNotBlank()) resolve(url)
         }
         _ui.update {
-            it.copy(canControl = next.canModerate, independent = next.playback == null, outside = Text.syncSource(url) == "service")
+            it.copy(
+                outside = Text.syncSource(url) == "service",
+                personal = personal,
+                ownItem = if (personal) ownTrack?.item?.takeIf { id -> s.queue.any { q -> q.id == id } } else null,
+                ownChosen = personal && ownTrack != null,
+                ownUrl = if (personal) ownTrack?.url else null,
+            )
         }
         refreshLoad()
-        SyncLog.room(next.playback)
-        if (shown) execute(sync.onSnapshot(next.playback), "room") else sync.onSnapshot(next.playback)
     }
 
     private fun resolve(url: String) {
         scope.launch {
+            if (personal) {
+                // A queue item for oneself: the registry's answer for that link (the player route knows only the room's source).
+                val result = api.post(ApiPath.of("rooms", roomId, "resolve"), buildJsonObject { put("url", url) })
+                if (url != embedFor || result !is ApiResult.Ok) return@launch
+                val media = result.value["media"] as? JsonObject
+                val (embed, kind) = Embeds.fromMedia(media, url)
+                embedUrl = embed
+                embedKind = kind
+                _ui.update { it.copy(details = MediaDetails.parse(media?.get("details") as? JsonObject)) }
+                refreshLoad()
+                return@launch
+            }
             val result = api.get(ApiPath.of("rooms", roomId, "player"), ApiClient.Auth.Required)
             if (url != embedFor || result !is ApiResult.Ok) return@launch
             val player = result.value["player"] as? JsonObject
@@ -103,7 +172,32 @@ class RoomPlayback(
         }
     }
 
+    /** "Own" music rooms: play a queue item on this device only. */
+    fun playOwn(item: QueueItem) = chooseOwn(OwnTrack(item.id, item.url))
+
+    /** "Own" music rooms: the queue's next track; after the last one the first. */
+    fun nextOwn() {
+        val queue = snapshot?.queue ?: return
+        if (queue.isNotEmpty()) chooseOwn(OwnMusic.next(queue, ownTrack, wrap = true))
+    }
+
+    private fun chooseOwn(track: OwnTrack?) {
+        val again = track != null && track.url == ownTrack?.url
+        ownSettled = true
+        ownTrack = track
+        saveOwn(track)
+        autoStart = track != null
+        if (again && shown) {
+            // The same link again starts it over.
+            autoStart = false
+            host.seek(0.0)
+            host.play()
+        }
+        updateSource()
+    }
+
     /** The stage (or mini player) is visible: the player runs only then. */
+    @Suppress("CyclomaticComplexMethod") // Each branch is one state of the shared player.
     fun setShown(visible: Boolean) {
         if (visible == shown) return
         shown = visible
@@ -111,12 +205,16 @@ class RoomPlayback(
             stateJob = scope.launch {
                 host.state.collect { state ->
                     if (state == null || state.generation != host.currentGeneration) return@collect
-                    val shouldPlay = snapshot?.playback?.playing == true && state.ready && !state.playing && state.position < 0.5
+                    val shouldPlay = !personal && snapshot?.playback?.playing == true && state.ready && !state.playing && state.position < 0.5
                     if (!shouldPlay) stuckSince = 0L else if (stuckSince == 0L) stuckSince = System.currentTimeMillis()
                     val stuck = stuckSince > 0 && System.currentTimeMillis() - stuckSince > STUCK_MILLIS
                     if (stuck != _ui.value.stuck) _ui.update { it.copy(stuck = stuck) }
                     SyncLog.player(state, sync.roomNow, sync.speed)
                     execute(sync.onPlayer(state), "player")
+                    if (personal && autoStart && state.ready) {
+                        autoStart = false
+                        host.play()
+                    }
                     _ui.update { it.copy(playing = sync.playing, position = sync.position, duration = sync.duration) }
                     // A playing video room may continue as Picture-in-Picture.
                     watch.katsodi.app.media.PipState.wanted.value = sync.playing &&
@@ -140,7 +238,7 @@ class RoomPlayback(
 
     private fun refreshLoad() {
         val s = snapshot ?: return
-        val url = if (s.joined && !s.room.closed) s.room.url else ""
+        val url = sourceOf(s)
         val plan = if (url.isBlank()) null else Embeds.plan(url, embedUrl, embedKind)
         _ui.update { it.copy(plan = plan) }
         if (!shown) return
@@ -150,7 +248,7 @@ class RoomPlayback(
             return
         }
         val before = host.currentGeneration
-        host.load(plan.kind, plan.source, controls = s.canModerate)
+        host.load(plan.kind, plan.source, controls = personal || s.canModerate)
         if (host.currentGeneration != before) sync.reset()
     }
 
@@ -161,6 +259,7 @@ class RoomPlayback(
     fun retry() = host.retry()
 
     /** [why]: what led to the actions (the room's snapshot, the player's report, the person), for the sync log. */
+    @Suppress("CyclomaticComplexMethod", "NestedBlockDepth") // One case per sync action.
     private fun execute(actions: List<SyncAction>, why: String) {
         if (actions.isNotEmpty()) {
             SyncLog.add(
@@ -173,13 +272,19 @@ class RoomPlayback(
             SyncAction.Pause -> host.pause()
             is SyncAction.Seek -> host.seek(action.seconds)
             is SyncAction.Rate -> host.rate(action.value)
-            is SyncAction.Publish -> if (!action.playing && host.movedRecently() && snapshot?.playback?.playing == true) {
+            // Personal: the room's timeline is never published.
+            is SyncAction.Publish -> if (personal) {
+                Unit
+            } else if (!action.playing && host.movedRecently() && snapshot?.playback?.playing == true) {
                 // Paused by moving the player (stage, mini player), not by the host: resume, publish nothing.
                 host.play()
             } else {
                 publish(action)
             }
-            SyncAction.Next -> snapshot?.queue?.firstOrNull()?.let { item ->
+            // Personal: the track ended, the next one from the queue (music stops after the last).
+            SyncAction.Next -> if (personal) {
+                snapshot?.queue?.takeIf { it.isNotEmpty() }?.let { chooseOwn(OwnMusic.next(it, ownTrack, wrap = false)) }
+            } else snapshot?.queue?.firstOrNull()?.let { item ->
                 scope.launch { api.post(ApiPath.of("rooms", roomId, "queue", item.id, "play")) }
             }
         }
@@ -188,7 +293,7 @@ class RoomPlayback(
     /** POST playback; one at a time, the latest wish wins (desktop "steering"). */
     private fun publish(action: SyncAction.Publish) {
         val s = snapshot ?: return
-        if (!s.canModerate || Text.syncSource(s.room.url) == null) return
+        if (personal || !s.canModerate || Text.syncSource(s.room.url) == null) return
         if (publishing) {
             pending = action
             return

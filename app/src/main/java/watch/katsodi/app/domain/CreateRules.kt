@@ -10,19 +10,25 @@ data class RoomInput(
     val art: String,
     /** Empty: "Other". */
     val fandomId: String,
+    /** Music rooms: how songs play, chosen by the owner with nothing preselected (migration 3400). */
+    val musicMode: MusicMode? = null,
 )
 
 object CreateRules {
     val ARTS = listOf("orbit", "wave", "moon", "sun")
 
-    /** The first problem as an interface key, or null when the room may be created. */
-    fun problem(input: RoomInput): String? {
+    /**
+     * The first problem as an interface key, or null when the room may be
+     * created. A [shared] music room needs its music mode (a draft keeps none).
+     */
+    fun problem(input: RoomInput, shared: Boolean = true): String? {
         val name = input.name.trim()
         return when {
             name.length !in 3..80 -> "createNameInvalid"
             input.description.trim().length > 500 -> "createDescriptionInvalid"
             input.art !in ARTS -> "createNameInvalid"
             !linkAccepted(input.format, input.url) -> "createUrlInvalid"
+            shared && input.format == RoomFormat.Music && input.musicMode == null -> "musicModeRequired"
             else -> null
         }
     }
@@ -70,6 +76,9 @@ object CreateRules {
         put("art", input.art)
         if (input.fandomId.isNotEmpty()) put("fandomId", input.fandomId)
         if (playlist) put("import", link)
+        // Only "own" is sent: "synced" is the server's default, and a server from before
+        // migration 3400 refuses the field altogether.
+        if (input.format == RoomFormat.Music && input.musicMode == MusicMode.Own) put("musicMode", "own")
     }
 }
 

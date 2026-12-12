@@ -109,6 +109,7 @@ fun FandomPageScreen(vm: ShellViewModel, id: String, onBack: () -> Unit, onRoom:
     val s = K.strings
     val context = LocalContext.current
     val fandom = vm.bundled.fandom(id)
+    watch.katsodi.app.ui.shell.ScreenAmbient(fandom?.posterFile?.let(watch.katsodi.app.data.bundled.BundledAssets::posterUri))
     // A fandom page counts for "For you" (only while personalization is on).
     androidx.compose.runtime.LaunchedEffect(id) { vm.recordFandomVisit(id) }
     val followed by vm.followed.collectAsStateWithLifecycle()

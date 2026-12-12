@@ -47,8 +47,35 @@ class ShellViewModel @Inject constructor(
     /** The music page's shelves (GET music), kept in memory for the app run. */
     data class MusicState(val shelves: List<watch.katsodi.app.domain.Collection> = emptyList(), val errorKey: String? = null)
 
+    /** A collection Home asked Music to open (taken once by Music). */
+    var pendingMusicShelf: String? = null
+
+    fun takeMusicShelf(): String? = pendingMusicShelf.also { pendingMusicShelf = null }
+
     private val _music = MutableStateFlow(MusicState())
     val music: StateFlow<MusicState> = _music.asStateFlow()
+
+    /** A music room's first track (its card shows what plays when the room has no current link). */
+    suspend fun roomHead(roomId: String): watch.katsodi.app.ui.screens.Peek? {
+        val path = watch.katsodi.app.data.api.ApiPath.of("rooms", roomId, "tracks", query = listOf("offset" to "0", "limit" to "1"))
+        val result = api.get(path, ApiClient.Auth.Required) as? watch.katsodi.app.domain.ApiResult.Ok ?: return null
+        val item = (result.value["items"] as? kotlinx.serialization.json.JsonArray)?.firstOrNull() as? kotlinx.serialization.json.JsonObject ?: return null
+        val details = watch.katsodi.app.domain.MediaDetails.parse(item["details"] as? kotlinx.serialization.json.JsonObject) ?: return null
+        val title = listOf(details.title, details.author).filter(String::isNotBlank).joinToString(" — ")
+        return watch.katsodi.app.ui.screens.Peek(details.cover.takeIf { it.startsWith("https://") }, title)
+    }
+
+    @Suppress("MagicNumber") // The server's limits on the query.
+    /** Lyrics of a track for the full player (GET lyrics; only title, artist and length are sent). */
+    suspend fun lyrics(title: String, artist: String, seconds: Int): watch.katsodi.app.domain.Lyrics? {
+        val query = buildList {
+            add("title" to title.take(200))
+            if (artist.isNotBlank()) add("artist" to artist.take(120))
+            if (seconds > 0) add("duration" to seconds.toString())
+        }
+        val result = api.get(watch.katsodi.app.data.api.ApiPath.of("lyrics", query = query), ApiClient.Auth.Required)
+        return (result as? watch.katsodi.app.domain.ApiResult.Ok)?.value?.let(watch.katsodi.app.domain.Lyrics::parse)
+    }
 
     fun loadMusic(force: Boolean = false) {
         if (_music.value.shelves.isNotEmpty() && !force) return

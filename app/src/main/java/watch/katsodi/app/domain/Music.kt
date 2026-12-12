@@ -28,16 +28,17 @@ data class Track(
 data class Collection(val key: String, val titleKey: String, val provider: String?, val checked: String, val stale: Boolean, val tracks: List<Track>)
 
 object MusicLibrary {
-    /** GET music → the shelves, in the website's order. */
+    /**
+     * GET music → the shelves, in the website's order: the providers' charts
+     * and the collections, Spotify's top 150 last (its tracks play as
+     * previews). Spotify's week is left out; the top 150 stands for it.
+     */
     fun parse(json: JsonObject): List<Collection> {
         val shelves = mutableListOf<Collection>()
-        (json["chart"] as? JsonObject)?.let { chart ->
-            shelves += Collection("alltime", "musicShelfAllTime", "spotify", chart.text("checked", 40) ?: "", false, tracks(chart))
-        }
         (json["charts"] as? JsonArray).orEmpty().take(6).forEach { element ->
             val chart = element as? JsonObject ?: return@forEach
             val provider = chart.text("provider", 20) ?: return@forEach
-            if (provider !in setOf("spotify", "youtube", "soundcloud")) return@forEach
+            if (provider !in setOf("youtube", "soundcloud")) return@forEach
             shelves += Collection(
                 "chart-$provider",
                 if (provider == "youtube") "musicShelfYoutube" else "musicShelfChart",
@@ -51,6 +52,9 @@ object MusicLibrary {
         for ((key, title) in listOf("popular" to "musicShelfPopular", "trending" to "musicShelfTrending")) {
             val c = collections?.get(key) as? JsonObject ?: continue
             shelves += Collection(key, title, null, c.text("checked", 40) ?: "", false, tracks(c))
+        }
+        (json["chart"] as? JsonObject)?.let { chart ->
+            shelves += Collection("alltime", "musicShelfAllTime", "spotify", chart.text("checked", 40) ?: "", false, tracks(chart))
         }
         return shelves.filter { it.tracks.isNotEmpty() }
     }

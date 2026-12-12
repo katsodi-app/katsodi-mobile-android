@@ -22,7 +22,9 @@ import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.draw.clip
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -82,87 +84,88 @@ fun TuneBar(tune: TunePlayer, onOpen: () -> Unit, modifier: Modifier = Modifier,
     }
 }
 
-/** The full player (desktop NowPlaying): cover, seek, controls, up next, stop. */
-@OptIn(ExperimentalMaterial3Api::class)
+/**
+ * The full player (desktop NowPlaying): the cover's colours flowing behind,
+ * the cover or its lyrics, seek, transport, up next and stop.
+ */
 @Composable
-fun NowPlayingSheet(tune: TunePlayer, onDismiss: () -> Unit) {
-    val c = K.colors
+fun NowPlayingSheet(tune: TunePlayer, loadLyrics: suspend (String, String, Int) -> watch.katsodi.app.domain.Lyrics?, onDismiss: () -> Unit) {
     val s = K.strings
     val ui by tune.ui.collectAsStateWithLifecycle()
     val track = ui.track
-    var dragging by remember { mutableStateOf(false) }
-    var drag by remember { mutableFloatStateOf(0f) }
-    ModalBottomSheet(onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true), containerColor = c.surfaceElevated) {
-        if (track == null) {
-            onDismiss()
-            return@ModalBottomSheet
-        }
-        Column(
-            Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 24.dp).padding(bottom = 32.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(12.dp),
-        ) {
-            Cover(track.cover, Modifier.widthIn(max = 320.dp).fillMaxWidth().aspectRatio(1f))
-            Text(track.title, color = c.text, style = MaterialTheme.typography.headlineSmall, maxLines = 2, overflow = TextOverflow.Ellipsis)
-            Text(track.artist, color = c.muted, style = MaterialTheme.typography.bodyLarge, maxLines = 1)
-            if (track.kind == "spotify") Text(s["tuneSpotifyPreview"], color = c.faint, style = MaterialTheme.typography.bodySmall)
-            ui.errorKey?.let { Text(s[it], color = c.warning, style = MaterialTheme.typography.bodySmall) }
-            watch.katsodi.app.ui.components.KSlider(
-                value = if (dragging) drag else ui.position.toFloat().coerceIn(0f, ui.duration.toFloat().coerceAtLeast(1f)),
-                onValueChange = { dragging = true; drag = it },
-                onValueChangeFinished = { dragging = false; tune.seek(drag.toDouble()) },
-                valueRange = 0f..ui.duration.toFloat().coerceAtLeast(1f),
-                enabled = ui.duration > 0,
+    if (track == null) {
+        LaunchedEffect(Unit) { onDismiss() }
+        return
+    }
+    val white = androidx.compose.ui.graphics.Color.White
+    val dim = white.copy(alpha = 0.6f)
+    FullPlayer(
+        cover = track.cover,
+        title = track.title,
+        artist = track.artist,
+        position = ui.position,
+        duration = ui.duration,
+        canSeek = ui.duration > 0,
+        onSeek = tune::seek,
+        lyricsKey = track.id,
+        loadLyrics = { loadLyrics(track.title, track.artist, track.durationSeconds) },
+        onDismiss = onDismiss,
+        note = listOfNotNull(s["tuneSpotifyPreview"].takeIf { track.kind == "spotify" }, ui.errorKey?.let { s[it] }).joinToString(" · ").ifEmpty { null },
+        transport = {
+            KIconButton(KIcons.get("shuffle"), s["tuneShuffle"], { tune.setShuffle(!ui.shuffle) }, tint = if (ui.shuffle) K.colors.accent else dim)
+            KIconButton(KIcons.get("previous", KIcons.Weight.Fill), s["tunePrevious"], tune::previous, tint = white)
+            KIconButton(
+                KIcons.get(if (ui.playing) "pause" else "play", KIcons.Weight.Fill),
+                s[if (ui.playing) "tunePause" else "tunePlay"],
+                tune::toggle,
+                tint = androidx.compose.ui.graphics.Color.Black,
+                fill = white,
             )
-            Row(Modifier.fillMaxWidth()) {
-                Text(duration(ui.position.toInt()), color = c.muted, style = MaterialTheme.typography.labelSmall, modifier = Modifier.weight(1f))
-                Text(duration(ui.duration.toInt()), color = c.muted, style = MaterialTheme.typography.labelSmall)
-            }
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                KIconButton(KIcons.get("shuffle"), s["tuneShuffle"], { tune.setShuffle(!ui.shuffle) }, tint = if (ui.shuffle) c.accent else c.muted)
-                KIconButton(KIcons.get("previous", KIcons.Weight.Fill), s["tunePrevious"], tune::previous)
-                KIconButton(
-                    KIcons.get(if (ui.playing) "pause" else "play", KIcons.Weight.Fill),
-                    s[if (ui.playing) "tunePause" else "tunePlay"],
-                    tune::toggle,
-                    tint = c.lightInk,
-                    fill = c.light,
-                )
-                KIconButton(KIcons.get("next", KIcons.Weight.Fill), s["tuneNext"], tune::next)
-                KIconButton(
-                    KIcons.get(if (ui.repeat == Repeat.One) "repeatOne" else "repeat"),
-                    s[
-                        when (ui.repeat) {
-                            Repeat.Off -> "tuneRepeatOff"
-                            Repeat.All -> "tuneRepeatAll"
-                            Repeat.One -> "tuneRepeatOne"
-                        },
-                    ],
-                    tune::cycleRepeat,
-                    tint = if (ui.repeat == Repeat.Off) c.muted else c.accent,
-                )
-            }
+            KIconButton(KIcons.get("next", KIcons.Weight.Fill), s["tuneNext"], tune::next, tint = white)
+            KIconButton(
+                KIcons.get(if (ui.repeat == Repeat.One) "repeatOne" else "repeat"),
+                s[
+                    when (ui.repeat) {
+                        Repeat.Off -> "tuneRepeatOff"
+                        Repeat.All -> "tuneRepeatAll"
+                        Repeat.One -> "tuneRepeatOne"
+                    },
+                ],
+                tune::cycleRepeat,
+                tint = if (ui.repeat == Repeat.Off) dim else K.colors.accent,
+            )
+        },
+        below = {
             if (ui.upNext.isNotEmpty()) {
-                SectionTitle(s["tuneUpNext"])
-                ui.upNext.take(20).forEachIndexed { i, next ->
+                // What plays next, one tap away (the first three; the queue goes on).
+                ui.upNext.take(2).forEachIndexed { i, next ->
                     Row(
-                        Modifier.fillMaxWidth().clickable(role = Role.Button) { tune.playAt(ui.index + 1 + i) }.padding(vertical = 4.dp),
+                        Modifier.fillMaxWidth().clip(Shapes.small).clickable(role = Role.Button) { tune.playAt(ui.index + 1 + i) }.padding(vertical = 4.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        Cover(next.cover, Modifier.size(40.dp))
+                        Cover(next.cover, Modifier.size(36.dp))
                         Spacer(Modifier.width(10.dp))
                         Column(Modifier.weight(1f)) {
-                            Text(next.title, color = c.text, style = MaterialTheme.typography.bodyMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                            Text(next.artist, color = c.muted, style = MaterialTheme.typography.bodySmall, maxLines = 1)
+                            Text(next.title, color = white, style = MaterialTheme.typography.bodyMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                            Text(next.artist, color = dim, style = MaterialTheme.typography.bodySmall, maxLines = 1)
                         }
                     }
                 }
             }
-            Spacer(Modifier.height(4.dp))
-            KButton(s["tuneStop"], {
+            TextButtonLike(s["tuneStop"]) {
                 tune.stop()
                 onDismiss()
-            }, kind = ButtonKind.Quiet, icon = "close")
-        }
-    }
+            }
+        },
+    )
+}
+
+@Composable
+private fun TextButtonLike(label: String, onClick: () -> Unit) {
+    Text(
+        label,
+        color = androidx.compose.ui.graphics.Color.White.copy(alpha = 0.7f),
+        style = MaterialTheme.typography.labelLarge,
+        modifier = Modifier.clip(Shapes.small).clickable(role = Role.Button, onClick = onClick).padding(horizontal = 16.dp, vertical = 12.dp),
+    )
 }

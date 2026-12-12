@@ -81,10 +81,17 @@ fun MusicScreen(vm: ShellViewModel, onRoom: (String) -> Unit, onSignIn: () -> Un
     val scope = rememberCoroutineScope()
     val music by vm.music.collectAsStateWithLifecycle()
     val auth by vm.auth.collectAsStateWithLifecycle()
+    val rooms by vm.roomsState.collectAsStateWithLifecycle()
+    val musicRooms = rooms.rooms.filter { it.format == watch.katsodi.app.domain.RoomFormat.Music }
+        .sortedByDescending { rooms.live[it.id] ?: 0 }
     var open by rememberSaveable { mutableStateOf<String?>(null) }
     var query by rememberSaveable { mutableStateOf("") }
     var sort by rememberSaveable { mutableStateOf(Sort.Rank) }
-    LaunchedEffect(Unit) { vm.loadMusic() }
+    LaunchedEffect(Unit) {
+        vm.loadMusic()
+        vm.takeMusicShelf()?.let { open = it }
+        if (!rooms.loaded) vm.refreshRooms()
+    }
     val shelves = music.shelves
     val shelf = shelves.firstOrNull { it.key == open } ?: shelves.firstOrNull()
     val tracks = shelf?.tracks.orEmpty()
@@ -96,6 +103,9 @@ fun MusicScreen(vm: ShellViewModel, onRoom: (String) -> Unit, onSignIn: () -> Un
                 Sort.Artist -> list.sortedBy { it.artist.lowercase() }
             }
         }
+    val tune by vm.tune.ui.collectAsStateWithLifecycle()
+    // What plays leads the background, else the open playlist's cover.
+    watch.katsodi.app.ui.shell.ScreenAmbient((tune.track?.cover ?: shelf?.tracks?.firstOrNull()?.cover)?.takeIf(String::isNotEmpty))
     val pad = gutter()
 
     fun listen(track: Track) {
@@ -108,6 +118,29 @@ fun MusicScreen(vm: ShellViewModel, onRoom: (String) -> Unit, onSignIn: () -> Un
 
     LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(vertical = 16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         item { PageHero(s["musicEyebrow"], s["musicDisplay"], s["musicAccent"], s["musicIntro"], Modifier.padding(horizontal = pad)) }
+        // Open music rooms first: listening together is what this page is for; the collections follow.
+        item {
+            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                SectionTitle(s["musicRoomsOpen"], Modifier.padding(horizontal = pad))
+                if (musicRooms.isNotEmpty()) {
+                    LazyRow(contentPadding = PaddingValues(horizontal = pad), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                        items(musicRooms.take(12), key = { it.id }) { room ->
+                            watch.katsodi.app.ui.screens.RoomShelfCard(
+                                room,
+                                rooms.live[room.id] ?: 0,
+                                onOpen = { onRoom(room.id) },
+                                modifier = Modifier.animateItem(),
+                                head = vm::roomHead,
+                            )
+                        }
+                    }
+                } else if (rooms.error != null && !rooms.loaded) {
+                    StateMessage(s[rooms.error!!.messageKey], Modifier.padding(horizontal = pad), action = s["retry"], onAction = vm::refreshRooms)
+                } else {
+                    StateMessage(s[if (rooms.loaded) "musicRoomsNone" else "loading"], Modifier.padding(horizontal = pad))
+                }
+            }
+        }
         item { SectionTitle(s["musicShelvesTitle"], Modifier.padding(horizontal = pad, vertical = 8.dp)) }
         if (shelves.isEmpty()) {
             item {
@@ -147,7 +180,7 @@ fun MusicScreen(vm: ShellViewModel, onRoom: (String) -> Unit, onSignIn: () -> Un
                 onAdd = { vm.tune.add(track) },
                 onListen = { listen(track) },
                 onOpen = { openExternal(context, track.url) },
-                modifier = Modifier.padding(horizontal = pad),
+                modifier = Modifier.animateItem().padding(horizontal = pad),
             )
         }
     }

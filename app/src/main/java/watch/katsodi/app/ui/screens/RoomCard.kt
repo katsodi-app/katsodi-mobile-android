@@ -119,6 +119,7 @@ fun RoomCard(
             // 16:9 crops YouTube's letterbox bars out of its 4:3 thumbnail.
             Box(Modifier.width(120.dp).aspectRatio(16f / 9f)) {
                 if (youtube != null) {
+                    watch.katsodi.app.ui.shell.AmbientArt("https://i.ytimg.com/vi/$youtube/hqdefault.jpg")
                     AsyncImage(
                         model = "https://i.ytimg.com/vi/$youtube/hqdefault.jpg",
                         contentDescription = null,

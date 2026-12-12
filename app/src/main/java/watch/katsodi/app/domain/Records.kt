@@ -94,6 +94,10 @@ object Records {
             fandomId = fandomId,
             createdAt = createdAt,
             closed = closed,
+            // Migration 3400; absent (an older server) means one shared player.
+            musicMode = if (obj.text("music_mode", 10) == "own") MusicMode.Own else MusicMode.Synced,
+            // Migration 3500; absent means members add and play tracks.
+            membersQueue = obj.bool("members_queue") ?: true,
         )
     }
 }
@@ -101,6 +105,9 @@ object Records {
 enum class RoomFormat { Video, Music }
 
 enum class Visibility { Public, Private }
+
+/** How a music room plays: one shared player, or everyone their own (the queue stays shared). */
+enum class MusicMode { Synced, Own }
 
 data class RoomRecord(
     val id: String,
@@ -115,7 +122,13 @@ data class RoomRecord(
     val fandomId: String,
     val createdAt: Instant,
     val closed: Boolean,
-)
+    val musicMode: MusicMode = MusicMode.Synced,
+    /** A music room's members add and play tracks (false: only the hosts, migration 3500). */
+    val membersQueue: Boolean = true,
+) {
+    /** A music room where everyone plays tracks for themselves: shared playback is neither followed nor published. */
+    val ownMusic: Boolean get() = format == RoomFormat.Music && musicMode == MusicMode.Own
+}
 
 /** The bootstrap answer of GET /meta. */
 data class ServerMeta(

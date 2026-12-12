@@ -46,6 +46,7 @@ import watch.katsodi.app.data.library.Library
 import watch.katsodi.app.data.library.LibraryWrite
 import watch.katsodi.app.domain.ApiResult
 import watch.katsodi.app.domain.CreateRules
+import watch.katsodi.app.domain.MusicMode
 import watch.katsodi.app.domain.RoomFormat
 import watch.katsodi.app.domain.RoomInput
 import watch.katsodi.app.domain.RoomRecord
@@ -88,6 +89,8 @@ fun CreateRoomScreen(
     val auth by vm.auth.collectAsStateWithLifecycle()
     val signedIn = auth is AuthState.SignedIn
     var format by rememberSaveable { mutableStateOf(RoomFormat.Video) }
+    // Music rooms: one shared player or everyone their own; nothing is chosen at first.
+    var musicMode by rememberSaveable { mutableStateOf<MusicMode?>(null) }
     var visibility by rememberSaveable { mutableStateOf(Visibility.Public) }
     var shared by rememberSaveable { mutableStateOf(true) }
     var name by rememberSaveable { mutableStateOf(initialName?.trim()?.take(80) ?: "") }
@@ -114,10 +117,10 @@ fun CreateRoomScreen(
 
     // The room's art follows its format, as on the website (src/components/create-room.tsx).
     val art = if (format == RoomFormat.Music) "wave" else "orbit"
-    val input = RoomInput(name, description, format, visibility, url, art, fandomId)
+    val input = RoomInput(name, description, format, visibility, url, art, fandomId, musicMode)
 
     fun saveDraft() {
-        val problemKey = CreateRules.problem(input)
+        val problemKey = CreateRules.problem(input, shared = false)
         if (problemKey != null) {
             problem = problemKey
             return
@@ -171,13 +174,17 @@ fun CreateRoomScreen(
                     vm.refreshRooms()
                     onCreated(id.lowercase())
                 }
-                is ApiResult.Failed -> problem = result.error.messageKey
+                is ApiResult.Failed -> {
+                    // "Everyone their own" before migration 3400.
+                    val modeRefused = result.error.code == "unavailable" || result.error.code == "invalid_request"
+                    problem = if (modeRefused && input.musicMode == MusicMode.Own) "musicModeUnavailable" else result.error.messageKey
+                }
             }
         }
     }
 
     Column(
-        Modifier.fillMaxSize().background(c.background).statusBarsPadding().imePadding().verticalScroll(rememberScrollState()).navigationBarsPadding()
+        Modifier.fillMaxSize().statusBarsPadding().imePadding().verticalScroll(rememberScrollState()).navigationBarsPadding()
             .padding(horizontal = gutter(), vertical = 12.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
@@ -190,6 +197,15 @@ fun CreateRoomScreen(
         ChoiceGroup {
             Choice(s["roomVideo"], s["createVideoHint"], format == RoomFormat.Video) { format = RoomFormat.Video }
             Choice(s["roomMusic"], s["createMusicHint"], format == RoomFormat.Music) { format = RoomFormat.Music }
+        }
+
+        if (format == RoomFormat.Music) {
+            SectionTitle(s["musicMode"])
+            ChoiceGroup {
+                Choice(s["musicModeSynced"], s["musicModeSyncedHint"], musicMode == MusicMode.Synced) { musicMode = MusicMode.Synced }
+                Choice(s["musicModeOwn"], s["musicModeOwnHint"], musicMode == MusicMode.Own) { musicMode = MusicMode.Own }
+            }
+            if (musicMode == null && shared) Text(s["musicModeRequired"], color = c.muted, style = MaterialTheme.typography.bodySmall)
         }
 
         SectionTitle(s["androidCreateWho"])
@@ -269,7 +285,8 @@ fun CreateRoomScreen(
                 if (signedIn) {
                     KButton(
                         s[if (working) "createWorking" else "createSubmit"], ::createShared, Modifier.fillMaxWidth(),
-                        kind = ButtonKind.Accent, large = true, enabled = !working, icon = "plus", wide = true,
+                        kind = ButtonKind.Accent, large = true, icon = "plus", wide = true,
+                        enabled = !working && (format != RoomFormat.Music || musicMode != null),
                     )
                 } else {
                     KButton(s["signIn"], onSignIn, Modifier.fillMaxWidth(), kind = ButtonKind.Accent, large = true, icon = "signin", wide = true)

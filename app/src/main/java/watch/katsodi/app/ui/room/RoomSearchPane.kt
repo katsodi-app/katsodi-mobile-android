@@ -89,7 +89,7 @@ fun RoomSearchPane(snapshot: RoomSnapshot, vm: RoomViewModel, busy: Boolean) {
         if (typed >= 2) {
             (search as? RoomVideoSearch.Done)?.videos?.forEach { video ->
                 val inQueue = video.url in queued
-                SearchHit(video, inQueue, enabled = !busy && !inQueue && snapshot.joined) {
+                SearchHit(video, inQueue, enabled = !busy && !inQueue && snapshot.joined && snapshot.canAddQueue) {
                     if (vm.addToQueue(video.url)) added = added + video.url
                 }
             }

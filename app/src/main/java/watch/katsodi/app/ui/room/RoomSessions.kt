@@ -38,7 +38,11 @@ class RoomSession(
     host: PlayerHost,
 ) {
     private val scope = CoroutineScope(SupervisorJob() + kotlinx.coroutines.Dispatchers.Main.immediate)
-    val playback = RoomPlayback(roomId, api, host, scope)
+    val playback = RoomPlayback(
+        roomId, api, host, scope,
+        loadOwn = { preferences.ownTrack(roomId) },
+        saveOwn = { preferences.setOwnTrack(roomId, it) },
+    )
 
     private val _snapshot = MutableStateFlow<RoomSnapshot?>(null)
     val snapshot: StateFlow<RoomSnapshot?> = _snapshot.asStateFlow()

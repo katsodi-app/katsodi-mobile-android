@@ -52,6 +52,8 @@ import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.em
+import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil3.compose.AsyncImage
 import kotlinx.coroutines.launch
@@ -87,7 +89,7 @@ private val SERVICE_GROUPS = listOf(
         "homeGroupSync",
         listOf(
             Service("YouTube", "youtube"), Service("VK Video", "vk"), Service("Twitch", "twitch"), Service("Vimeo", "vimeo"),
-            Service("Rutube", null), Service("OK", "ok"), Service("TikTok", "tiktok"), Service("SoundCloud", "soundcloud"),
+            Service("RUTUBE", null), Service("OK", "ok"), Service("TikTok", "tiktok"), Service("SoundCloud", "soundcloud"),
         ),
         "homeServiceSync",
         0xFFFF3B30,
@@ -95,7 +97,7 @@ private val SERVICE_GROUPS = listOf(
     ServiceGroup(
         "homeGroupOwn",
         listOf(
-            Service("Netflix", "netflix"), Service("HBO Max", "hbomax"), Service("Prime Video", null),
+            Service("Netflix", "netflix"), Service("HBO Max", "hbomax"), Service("prime video", null),
             Service("Disney+", null), Service("Crunchyroll", "crunchyroll"),
         ),
         "androidServicesOwnApp",
@@ -124,15 +126,34 @@ fun HomeScreen(
     onCreate: () -> Unit,
     onSearch: () -> Unit,
     onDraft: (String) -> Unit,
+    /** Opens Music, on a collection when one is given. */
+    onMusic: (String?) -> Unit = {},
+    onSignIn: () -> Unit = {},
 ) {
     val c = K.colors
     val s = K.strings
     val context = LocalContext.current
+    val scope = androidx.compose.runtime.rememberCoroutineScope()
     val rooms by vm.roomsState.collectAsStateWithLifecycle()
     val drafts by vm.drafts.collectAsStateWithLifecycle()
     val saved by vm.savedRooms.collectAsStateWithLifecycle()
+    val forYou by vm.forYou.collectAsStateWithLifecycle()
+    val music by vm.music.collectAsStateWithLifecycle()
+    val auth by vm.auth.collectAsStateWithLifecycle()
     var filter by rememberSaveable { mutableStateOf(HomeFilter.All) }
     val pad = gutter()
+    // Again when the session settles: a request before it may go without the account.
+    androidx.compose.runtime.LaunchedEffect(s.language.code, auth) {
+        vm.loadMusic()
+        vm.refreshForYou(s.language.code)
+    }
+    val picks = forYou.filter {
+        filter == HomeFilter.All || (it.room.format == RoomFormat.Music) == (filter == HomeFilter.Music)
+    }
+    fun listen(track: watch.katsodi.app.domain.Track) {
+        if (auth !is watch.katsodi.app.data.auth.AuthState.SignedIn) onSignIn()
+        else scope.launch { vm.listenInRoom(track)?.let(onRoom) }
+    }
     val shown = rooms.rooms.filter {
         when (filter) {
             HomeFilter.All -> true
@@ -147,16 +168,18 @@ fun HomeScreen(
     ) {
         item {
             Column(Modifier.padding(horizontal = pad), verticalArrangement = Arrangement.spacedBy(16.dp)) {
-                Text(
-                    buildAnnotatedString {
-                        append(s["homeDisplay"])
-                        append(' ')
-                        withStyle(SpanStyle(color = c.accent)) { append(s["homeAccent"]) }
+                // The greeting by the local clock, then the headline (desktop Home).
+                val hour = androidx.compose.runtime.remember { java.util.Calendar.getInstance().get(java.util.Calendar.HOUR_OF_DAY) }
+                val greeting = s[
+                    when {
+                        hour < 5 -> "homeNight"
+                        hour < 12 -> "homeMorning"
+                        hour < 18 -> "homeAfternoon"
+                        hour < 23 -> "homeEvening"
+                        else -> "homeNight"
                     },
-                    color = c.text,
-                    style = MaterialTheme.typography.headlineMedium,
-                    modifier = Modifier.semantics { heading() },
-                )
+                ]
+                watch.katsodi.app.ui.components.DisplayTitle(greeting + ", " + s["homeDisplay"].replaceFirstChar { it.lowercase() }, s["homeAccent"])
                 Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
                     KButton(s["homeCreate"], onCreate, kind = ButtonKind.Accent, icon = "plus")
                     Row(
@@ -198,13 +221,17 @@ fun HomeScreen(
                 }
             }
         }
-        // Rooms first: they are what Home is for; what works with Katsodi comes after the fandoms.
+        // Picked for this person first, then what is open now.
+        if (picks.isNotEmpty()) item { ForYouShelf(picks, pad, onAllRooms, onRoom) }
+        // Rooms: they are what Home is for; what works with Katsodi comes after the fandoms.
         item {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 SectionTitle(s["homeRooms"], Modifier.padding(horizontal = pad)) { KButton(s["homeRoomsAll"], onAllRooms, kind = ButtonKind.Quiet) }
                 when {
                     shown.isNotEmpty() -> LazyRow(contentPadding = PaddingValues(horizontal = pad), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                        items(shown.take(12), key = { it.id }) { room -> RoomTile(room, people = rooms.live[room.id] ?: 0) { onRoom(room.id) } }
+                        items(shown.take(12), key = { it.id }) { room ->
+                            RoomShelfCard(room, rooms.live[room.id] ?: 0, onOpen = { onRoom(room.id) }, modifier = Modifier.animateItem(), head = vm::roomHead)
+                        }
                     }
                     rooms.error != null && !rooms.loaded -> StateMessage(
                         s[rooms.error!!.messageKey],
@@ -216,6 +243,12 @@ fun HomeScreen(
                     else -> TileSkeletons(pad, s["loading"])
                 }
             }
+        }
+        // Music: the collections as covers, then trending and popular tracks.
+        if (filter != HomeFilter.Video && music.shelves.isNotEmpty()) {
+            item { CollectionsShelf(music.shelves, pad, onMusic) }
+            item { TrackShelf(music.shelves.firstOrNull { it.key == "trending" }, pad, onMusic, ::listen) }
+            item { TrackShelf(music.shelves.firstOrNull { it.key == "popular" }, pad, onMusic, ::listen) }
         }
         if (drafts.isNotEmpty()) {
             item {
@@ -281,12 +314,8 @@ private fun TileSkeletons(pad: androidx.compose.ui.unit.Dp, label: String) {
         Modifier.padding(horizontal = pad).semantics { contentDescription = label },
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        repeat(3) {
-            Column(Modifier.width(176.dp)) {
-                Box(Modifier.fillMaxWidth().aspectRatio(1f).clip(Shapes.small).background(c.raised))
-                Spacer(Modifier.height(8.dp))
-                Box(Modifier.width(120.dp).height(14.dp).clip(Shapes.tiny).background(c.raised))
-            }
+        repeat(2) {
+            Box(Modifier.width(300.dp).height(184.dp).clip(RoundedCornerShape(22.dp)).background(c.raised))
         }
     }
 }
@@ -353,6 +382,7 @@ internal fun RoomArt(room: RoomRecord, modifier: Modifier, shape: RoundedCornerS
     val c = K.colors
     val youtube = TextRules.youtubeVideoId(room.url)
     if (youtube != null) {
+        watch.katsodi.app.ui.shell.AmbientArt("https://i.ytimg.com/vi/$youtube/hqdefault.jpg")
         AsyncImage(
             model = "https://i.ytimg.com/vi/$youtube/hqdefault.jpg",
             contentDescription = null,
@@ -424,21 +454,32 @@ private fun ServicesSlideshow(pad: androidx.compose.ui.unit.Dp) {
     }
 }
 
-/** A service's mark on a tile (its initial where there is no mark), named for screen readers. */
+/** Brands without a Simple Icons mark, drawn as their wordmark in their colour (as on desktop). */
+@Suppress("MagicNumber")
+private val WORDMARK_COLORS = mapOf("prime video" to 0xFF00A8E1, "Disney+" to 0xFF6E8BFF)
+
+/** A service's logo on a tile (its mark, or its wordmark), named for screen readers. */
 @Composable
 private fun ServiceMark(service: Service) {
     val c = K.colors
+    val mark = service.mark?.takeIf(BrandMarks::has)
     Box(
-        Modifier.size(44.dp).clip(RoundedCornerShape(12.dp)).background(c.surface.copy(alpha = 0.85f))
-            .border(1.dp, c.hairline, RoundedCornerShape(12.dp))
+        Modifier.height(60.dp).then(if (mark != null) Modifier.width(60.dp) else Modifier)
+            .clip(RoundedCornerShape(16.dp)).background(c.surface.copy(alpha = 0.85f))
+            .border(1.dp, c.hairline, RoundedCornerShape(16.dp))
+            .padding(horizontal = if (mark != null) 0.dp else 14.dp)
             .semantics { contentDescription = service.name },
         contentAlignment = Alignment.Center,
     ) {
-        val mark = service.mark?.takeIf(BrandMarks::has)
         if (mark != null) {
-            Icon(BrandMarks.get(mark), null, tint = BrandMarks.color(mark) ?: c.text, modifier = Modifier.size(24.dp))
+            Icon(BrandMarks.get(mark), null, tint = BrandMarks.color(mark) ?: c.text, modifier = Modifier.size(34.dp))
         } else {
-            Text(service.name.take(1), color = c.text, style = MaterialTheme.typography.titleMedium)
+            Text(
+                service.name,
+                color = WORDMARK_COLORS[service.name]?.let(::Color) ?: c.text,
+                style = watch.katsodi.app.ui.theme.displayStyle(phone = true).copy(fontSize = 22.sp, letterSpacing = (-0.02).em),
+                maxLines = 1,
+            )
         }
     }
 }

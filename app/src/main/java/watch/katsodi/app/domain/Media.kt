@@ -87,6 +87,24 @@ object Embeds {
         return src.takeIf { Text.syncSource(it) == "stream" }
     }
 
+    /**
+     * A link the registry resolved (POST rooms/{id}/resolve → `media`), for a
+     * queue item played for oneself in an "own" music room: the embed to play
+     * and its kind, chosen as for the room's source. A stream plays its own
+     * link once the server read it as clear.
+     */
+    fun fromMedia(media: JsonObject?, url: String): Pair<String?, String> {
+        media ?: return null to "embed"
+        val kind = Text.syncSource(url)
+        if (kind == "stream") {
+            return (if (media.text("status", 20) == "stream") url.trim() else null) to "embed"
+        }
+        val embed = media["embed"] as? JsonObject
+        allowed(embed)?.let { return it to "embed" }
+        if (kind == null) https(embed)?.let { return it.first to "page" }
+        return null to "embed"
+    }
+
     private fun https(player: JsonObject?): Pair<String, java.net.URI>? {
         if (player?.text("kind", 20) != "iframe") return null
         val src = player.text("src", 2048) ?: return null

@@ -181,7 +181,7 @@ fun RoomScreen(
         )
         return
     }
-    Box(Modifier.fillMaxSize().background(c.background)) {
+    Box(Modifier.fillMaxSize()) {
         Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().imePadding()) {
             Header(
                 room = snapshot?.room,

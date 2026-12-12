@@ -380,7 +380,29 @@ class RoomViewModel @Inject constructor(
 
     /** Hosts: Play all starts the playlist from its first track. */
     fun playAll() {
-        _ui.value.snapshot?.queue?.firstOrNull()?.let { playNow(it.id) }
+        val snapshot = _ui.value.snapshot ?: return
+        val first = snapshot.queue.firstOrNull() ?: return
+        // "Everyone their own": from the first track, on this device only.
+        if (snapshot.room.ownMusic) playback.playOwn(first) else playNow(first.id)
+    }
+
+    /** Owner and moderators of a music room: one shared player ("synced") or everyone their own ("own"). */
+    fun setMusicMode(mode: watch.katsodi.app.domain.MusicMode) = action {
+        val value = if (mode == watch.katsodi.app.domain.MusicMode.Own) "own" else "synced"
+        when (val result = api.post(ApiPath.of("rooms", roomId, "music-mode"), buildJsonObject { put("mode", value) })) {
+            is ApiResult.Ok -> refresh()
+            // Before migration 3400 the server answers "unavailable".
+            is ApiResult.Failed -> notice(if (result.error.code == "unavailable") "musicModeUnavailable" else result.error.messageKey)
+        }
+    }
+
+    /** Owner and moderators of a music room: whether members add and play tracks (migration 3500). */
+    fun setMembersQueue(open: Boolean) = action {
+        when (val result = api.post(ApiPath.of("rooms", roomId, "members-queue"), buildJsonObject { put("open", open) })) {
+            is ApiResult.Ok -> refresh()
+            // Before migration 3500 the server answers "unavailable".
+            is ApiResult.Failed -> notice(if (result.error.code == "unavailable") "membersQueueUnavailable" else result.error.messageKey)
+        }
     }
 
     /** Hosts: Mix everyone's tracks in turns. */

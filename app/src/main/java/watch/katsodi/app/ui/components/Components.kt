@@ -31,7 +31,10 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.animation.togetherWith
+import androidx.compose.animation.core.animateFloat
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -146,16 +149,51 @@ fun KIconButton(
     tint: Color = K.colors.text,
     fill: Color = Color.Transparent,
 ) {
+    val still = K.motion.still
+    val interaction = remember { MutableInteractionSource() }
+    val pressed by interaction.collectIsPressedAsState()
+    // A press squeezes the button a little; a new icon (play to pause, saved) turns in.
+    val press by androidx.compose.animation.core.animateFloatAsState(
+        if (pressed && !still) 0.86f else 1f,
+        androidx.compose.animation.core.spring(dampingRatio = 0.5f, stiffness = 900f),
+        label = "press",
+    )
+    val tintNow by androidx.compose.animation.animateColorAsState(tint, androidx.compose.animation.core.tween(K.motion.base), label = "tint")
     Box(
         modifier = modifier
             .size(48.dp)
             .clip(CircleShape)
-            .clickable(role = Role.Button, onClick = onClick)
+            .clickable(interactionSource = interaction, indication = androidx.compose.material3.ripple(), role = Role.Button, onClick = onClick)
             .semantics { contentDescription = label },
         contentAlignment = Alignment.Center,
     ) {
-        Box(Modifier.size(40.dp).background(fill, CircleShape), contentAlignment = Alignment.Center) {
-            Icon(icon, contentDescription = null, tint = tint, modifier = Modifier.size(22.dp))
+        Box(
+            Modifier.size(40.dp).graphicsLayer { scaleX = press; scaleY = press }.background(fill, CircleShape),
+            contentAlignment = Alignment.Center,
+        ) {
+            androidx.compose.animation.AnimatedContent(
+                icon,
+                transitionSpec = {
+                    if (still) {
+                        androidx.compose.animation.EnterTransition.None togetherWith androidx.compose.animation.ExitTransition.None
+                    } else {
+                        (
+                            androidx.compose.animation.fadeIn(androidx.compose.animation.core.tween(160)) +
+                                androidx.compose.animation.scaleIn(
+                                    androidx.compose.animation.core.spring(dampingRatio = 0.55f, stiffness = 700f),
+                                    initialScale = 0.4f,
+                                )
+                            ) togetherWith
+                            (
+                                androidx.compose.animation.fadeOut(androidx.compose.animation.core.tween(90)) +
+                                    androidx.compose.animation.scaleOut(targetScale = 0.4f)
+                            )
+                    }
+                },
+                label = "icon",
+            ) { shown ->
+                Icon(shown, contentDescription = null, tint = tintNow, modifier = Modifier.size(22.dp))
+            }
         }
     }
 }
@@ -215,32 +253,41 @@ fun KTextField(
 }
 
 /**
- * A page's title with one accent word and a short line under it, compact as
- * in a native media app (the website's eyebrow and poster-size capitals stay
- * on the website; [eyebrow] is kept for callers and not shown).
+ * A page's headline as in the desktop app (PageHero.qml): condensed Oswald
+ * capitals with the last words in the accent colour, and a short line under
+ * it. [eyebrow] is kept for callers and not shown (the desktop has none on
+ * its pages either).
  */
 @Suppress("UNUSED_PARAMETER")
 @Composable
 fun PageHero(eyebrow: String?, display: String, accent: String, intro: String?, modifier: Modifier = Modifier) {
     val c = K.colors
     Column(modifier.fillMaxWidth()) {
-        Text(
-            buildAnnotatedString {
-                append(display)
-                if (accent.isNotEmpty()) {
-                    append(' ')
-                    withStyle(SpanStyle(color = c.accent)) { append(accent) }
-                }
-            },
-            color = c.text,
-            style = MaterialTheme.typography.headlineMedium,
-            modifier = Modifier.semantics { heading() },
-        )
+        DisplayTitle(display, accent)
         if (!intro.isNullOrEmpty()) {
             Spacer(Modifier.height(6.dp))
             Text(intro, color = c.muted, style = MaterialTheme.typography.bodyMedium)
         }
     }
+}
+
+/** The desktop's display headline: Oswald capitals, [accent] in the accent colour. */
+@Composable
+fun DisplayTitle(display: String, accent: String, modifier: Modifier = Modifier) {
+    val c = K.colors
+    val locale = java.util.Locale.getDefault()
+    Text(
+        buildAnnotatedString {
+            append(display.uppercase(locale))
+            if (accent.isNotEmpty()) {
+                append(' ')
+                withStyle(SpanStyle(color = c.accent)) { append(accent.uppercase(locale)) }
+            }
+        },
+        color = c.text,
+        style = watch.katsodi.app.ui.theme.displayStyle(isPhone()),
+        modifier = modifier.semantics { heading() },
+    )
 }
 
 @Composable
@@ -377,6 +424,7 @@ fun Poster(fandom: Fandom?, modifier: Modifier = Modifier, shape: RoundedCornerS
     Box(modifier.clip(shape).background(c.raised)) {
         val file = fandom?.posterFile
         if (file != null) {
+            watch.katsodi.app.ui.shell.AmbientArt(BundledAssets.posterUri(file))
             AsyncImage(
                 model = BundledAssets.posterUri(file),
                 contentDescription = fandom.name,
@@ -438,9 +486,33 @@ fun Tag(text: String, color: Color = K.colors.muted, dot: Color? = null) {
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (dot != null) {
-            Box(Modifier.size(6.dp).background(dot, CircleShape))
+            LiveDot(dot)
             Spacer(Modifier.width(6.dp))
         }
         Text(text, color = color, style = MaterialTheme.typography.labelSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
+    }
+}
+
+/** A status dot that breathes (a ring grows and fades from it), still with reduced motion. */
+@Composable
+fun LiveDot(color: Color, size: androidx.compose.ui.unit.Dp = 6.dp) {
+    val still = K.motion.still
+    Box(Modifier.size(size), contentAlignment = Alignment.Center) {
+        if (!still) {
+            val pulse = androidx.compose.animation.core.rememberInfiniteTransition(label = "live")
+            val t by pulse.animateFloat(
+                0f, 1f,
+                androidx.compose.animation.core.infiniteRepeatable(androidx.compose.animation.core.tween(1600)),
+                label = "ring",
+            )
+            Box(
+                Modifier.size(size).graphicsLayer {
+                    scaleX = 1f + t * 1.6f
+                    scaleY = scaleX
+                    alpha = (1f - t) * 0.6f
+                }.background(color, CircleShape),
+            )
+        }
+        Box(Modifier.size(size).background(color, CircleShape))
     }
 }

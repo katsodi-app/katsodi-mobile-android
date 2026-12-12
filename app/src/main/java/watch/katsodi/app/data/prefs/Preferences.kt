@@ -120,6 +120,15 @@ class Preferences(context: Context, private val scope: CoroutineScope) {
         if (p[PERSONALIZE] == true) Taste.parse(p[TASTE]) else null
     }.getOrNull()
 
+    /** "Everyone their own" music rooms: the track this device plays, per room (never sent anywhere). */
+    suspend fun ownTrack(roomId: String): watch.katsodi.app.domain.OwnTrack? = runCatching {
+        watch.katsodi.app.domain.OwnMusic.decode(store.data.first()[OWN_TRACKS])[roomId]
+    }.getOrNull()
+
+    fun setOwnTrack(roomId: String, track: watch.katsodi.app.domain.OwnTrack?) = edit {
+        it[OWN_TRACKS] = watch.katsodi.app.domain.OwnMusic.encode(watch.katsodi.app.domain.OwnMusic.decode(it[OWN_TRACKS]), roomId, track)
+    }
+
     private fun edit(block: (androidx.datastore.preferences.core.MutablePreferences) -> Unit) {
         io.launch { store.edit { block(it) } }
     }
@@ -134,5 +143,6 @@ class Preferences(context: Context, private val scope: CoroutineScope) {
         val PERSONALIZE = booleanPreferencesKey("personalize")
         val HIDE_BOTS = booleanPreferencesKey("hideBotMessages")
         val TASTE = stringPreferencesKey("taste")
+        val OWN_TRACKS = stringPreferencesKey("ownTracks")
     }
 }

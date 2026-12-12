@@ -139,7 +139,7 @@ class CreateRulesTest {
 
     @Test
     fun `music playlists are imported, not used as the source`() {
-        val music = base.copy(format = RoomFormat.Music, url = "https://open.spotify.com/playlist/37i9dQZF1DXcBWIGoYBM5M")
+        val music = base.copy(format = RoomFormat.Music, url = "https://open.spotify.com/playlist/37i9dQZF1DXcBWIGoYBM5M", musicMode = MusicMode.Synced)
         assertNull(CreateRules.problem(music))
         val body = CreateRules.body(music)
         assertEquals("", body["url"])
@@ -148,6 +148,18 @@ class CreateRulesTest {
         assertTrue(CreateRules.isPlaylistLink("https://www.youtube.com/playlist?list=PL123"))
         assertTrue(CreateRules.isPlaylistLink("https://soundcloud.com/artist/sets/best"))
         assertFalse(CreateRules.isPlaylistLink("https://www.youtube.com/watch?v=dQw4w9WgXcQ"))
+    }
+
+    @Test
+    fun `a shared music room needs its music mode, a draft does not`() {
+        val music = base.copy(format = RoomFormat.Music)
+        assertEquals("musicModeRequired", CreateRules.problem(music))
+        assertNull(CreateRules.problem(music, shared = false))
+        assertEquals("own", CreateRules.body(music.copy(musicMode = MusicMode.Own))["musicMode"])
+        // "synced" is the server's default and is not sent (older servers refuse the field).
+        assertNull(CreateRules.body(music.copy(musicMode = MusicMode.Synced))["musicMode"])
+        // Video rooms never send a mode.
+        assertNull(CreateRules.body(base.copy(musicMode = MusicMode.Own))["musicMode"])
     }
 
     @Test

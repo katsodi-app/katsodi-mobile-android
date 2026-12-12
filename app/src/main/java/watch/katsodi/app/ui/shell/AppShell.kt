@@ -38,9 +38,11 @@ import androidx.compose.material3.NavigationRailItemDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.animation.core.animateFloat
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -134,6 +136,16 @@ fun AppShell(vm: ShellViewModel) {
     val phone = width < 600
 
     val roomSession by vm.sessions.current.collectAsStateWithLifecycle()
+    // The mark moves while music plays: the personal player, or a music room you are in.
+    val tuneNow by vm.tune.ui.collectAsStateWithLifecycle()
+    val roomPlaying = roomSession?.let { session ->
+        androidx.compose.runtime.key(session.roomId) {
+            val snap by session.snapshot.collectAsStateWithLifecycle()
+            val play by session.playback.ui.collectAsStateWithLifecycle()
+            snap?.room?.format == watch.katsodi.app.domain.RoomFormat.Music && play.playing
+        }
+    } == true
+    val musicPlaying = tuneNow.playing || roomPlaying
     val inPip = watch.katsodi.app.LocalInPip.current
     val onRoomScreen = destination.isRoute(Routes.Room("x"))
     // Picture-in-Picture while on another screen: only the room's player.
@@ -197,20 +209,24 @@ fun AppShell(vm: ShellViewModel) {
     val signIn: () -> Unit = { nav.navigate(Routes.SignIn) }
 
     val isTop = destinations.any { destination.isRoute(it.route) }
+    val settings by vm.settings.collectAsStateWithLifecycle()
+    val ambient = remember { AmbientState() }
 
-    Row(Modifier.fillMaxSize().background(c.background)) {
+    androidx.compose.runtime.CompositionLocalProvider(LocalAmbient provides ambient) {
+    AmbientBackdrop(ambient, adaptive = settings.backdrop == watch.katsodi.app.data.prefs.Backdrop.Adaptive, Modifier.fillMaxSize()) {
+    Row(Modifier.fillMaxSize()) {
         if (!phone && !ShellChrome.hidden.value) {
             NavigationRail(
                 containerColor = c.railFill,
                 modifier = Modifier.fillMaxHeight().windowInsetsPadding(WindowInsets.safeDrawing),
-                header = { LogoMark() },
+                header = { LogoMark(musicPlaying) },
             ) {
                 (destinations + Destination(Routes.Friends, "navFriends", "friends")).forEach { d ->
                     val selected = destination.isRoute(d.route)
                     NavigationRailItem(
                         selected = selected,
                         onClick = { navigateTop(d.route) },
-                        icon = { Icon(KIcons.get(d.icon, KIcons.Weight.Fill), contentDescription = null) },
+                        icon = { NavIcon(d.icon, selected) },
                         label = railLabel(width >= 840, s[d.labelKey]),
                         // The lime "you are here" (olive on Paper), on the neutral pill.
                         colors = NavigationRailItemDefaults.colors(
@@ -239,25 +255,13 @@ fun AppShell(vm: ShellViewModel) {
                 AccountButton(auth, server) { accountOpen = true }
             }
         }
-        // A soft glow of the theme's accent at the top of every page (depth instead of a flat fill).
-        val glow = c.accent.copy(alpha = if (c.dark) 0.13f else 0.10f)
-        Column(
-            Modifier.weight(1f).fillMaxHeight().drawBehind {
-                drawRect(
-                    androidx.compose.ui.graphics.Brush.verticalGradient(
-                        0f to glow,
-                        1f to androidx.compose.ui.graphics.Color.Transparent,
-                        endY = 320.dp.toPx(),
-                    ),
-                )
-            },
-        ) {
+        Column(Modifier.weight(1f).fillMaxHeight()) {
             if (phone && isTop) {
                 Row(
                     Modifier.fillMaxWidth().statusBarsPadding().padding(horizontal = gutter() - 8.dp, vertical = 4.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    LogoMark()
+                    LogoMark(musicPlaying)
                     Text("Katsodi", color = c.text, style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
                     KIconButton(KIcons.get("search"), s["navSearch"], { nav.navigate(Routes.Search) })
                     AccountButton(auth, server) { accountOpen = true }
@@ -274,7 +278,33 @@ fun AppShell(vm: ShellViewModel) {
             val under = with(density) { (barsHeight.toDp() - FLOAT_OVERLAP).coerceAtLeast(0.dp) }
             Box(Modifier.weight(1f)) {
             Box(Modifier.fillMaxSize().padding(bottom = under)) {
-                NavHost(nav, startDestination = Routes.Home) {
+                // Screens rise and fade in, as on desktop; none with reduced motion.
+                val still = K.motion.still
+                NavHost(
+                    nav,
+                    startDestination = Routes.Home,
+                    enterTransition = {
+                        if (still) androidx.compose.animation.EnterTransition.None
+                        else androidx.compose.animation.fadeIn(androidx.compose.animation.core.tween(260, delayMillis = 60)) +
+                            androidx.compose.animation.slideInVertically(
+                                androidx.compose.animation.core.tween(320, easing = androidx.compose.animation.core.FastOutSlowInEasing),
+                            ) { it / 28 }
+                    },
+                    exitTransition = {
+                        if (still) androidx.compose.animation.ExitTransition.None
+                        else androidx.compose.animation.fadeOut(androidx.compose.animation.core.tween(140))
+                    },
+                    popEnterTransition = {
+                        if (still) androidx.compose.animation.EnterTransition.None
+                        else androidx.compose.animation.fadeIn(androidx.compose.animation.core.tween(240, delayMillis = 40)) +
+                            androidx.compose.animation.scaleIn(androidx.compose.animation.core.tween(300), initialScale = 0.98f)
+                    },
+                    popExitTransition = {
+                        if (still) androidx.compose.animation.ExitTransition.None
+                        else androidx.compose.animation.fadeOut(androidx.compose.animation.core.tween(160)) +
+                            androidx.compose.animation.slideOutVertically(androidx.compose.animation.core.tween(220)) { it / 28 }
+                    },
+                ) {
                     composable<Routes.Home> {
                         HomeScreen(
                             vm,
@@ -285,6 +315,8 @@ fun AppShell(vm: ShellViewModel) {
                             onCreate = { nav.navigate(Routes.CreateRoom()) },
                             onSearch = { nav.navigate(Routes.Search) },
                             onDraft = { nav.navigate(Routes.CreateRoom(draftId = it)) },
+                            onMusic = { vm.pendingMusicShelf = it; navigateTop(Routes.Music) },
+                            onSignIn = signIn,
                         )
                     }
                     composable<Routes.Rooms> {
@@ -458,7 +490,7 @@ fun AppShell(vm: ShellViewModel) {
                         NavigationBarItem(
                             selected = destination.isRoute(d.route),
                             onClick = { navigateTop(d.route) },
-                            icon = { Icon(KIcons.get(d.icon, KIcons.Weight.Fill), contentDescription = null) },
+                            icon = { NavIcon(d.icon, destination.isRoute(d.route)) },
                             label = { Text(s[d.labelKey], maxLines = 1) },
                             colors = colors,
                         )
@@ -470,7 +502,10 @@ fun AppShell(vm: ShellViewModel) {
         }
     }
 
-    if (nowPlaying) NowPlayingSheet(vm.tune, onDismiss = { nowPlaying = false })
+    }
+    }
+
+    if (nowPlaying) NowPlayingSheet(vm.tune, loadLyrics = vm::lyrics, onDismiss = { nowPlaying = false })
 
     if (accountOpen) {
         ModalBottomSheet(onDismissRequest = { accountOpen = false }, containerColor = c.surfaceElevated) {
@@ -517,22 +552,40 @@ private fun railLabel(show: Boolean, text: String): (@Composable () -> Unit)? =
     }
 
 @Composable
-private fun LogoMark() {
+private fun LogoMark(playing: Boolean = false) {
     Box(Modifier.size(48.dp), contentAlignment = Alignment.Center) {
-        KatsodiMark(Modifier.size(30.dp))
+        KatsodiMark(Modifier.size(30.dp), playing = playing)
     }
 }
 
 /**
  * The Katsodi mark, drawn from the brand file (desktop/resources/icons/logo.svg,
  * a 64-unit square): a lime rounded square turned -8° with five sound bars. The same
- * lime in every palette: it is the logo, not a theme colour.
+ * lime in every palette: it is the logo, not a theme colour. While music plays the
+ * bars move like a level meter and the square sways a little (still with reduced motion).
  */
 @Composable
-fun KatsodiMark(modifier: Modifier = Modifier) {
+fun KatsodiMark(modifier: Modifier = Modifier, playing: Boolean = false) {
+    val still = watch.katsodi.app.ui.theme.K.motion.still
+    val live = playing && !still
+    // 0 at rest; eases to 1 while playing so the bars never jump.
+    val level by androidx.compose.animation.core.animateFloatAsState(if (live) 1f else 0f, androidx.compose.animation.core.tween(420), label = "level")
+    val clock = androidx.compose.animation.core.rememberInfiniteTransition(label = "mark")
+    val phase by if (live || level > 0f) {
+        clock.animateFloat(
+            0f, (2 * Math.PI).toFloat(),
+            androidx.compose.animation.core.infiniteRepeatable(
+                androidx.compose.animation.core.tween(1100, easing = androidx.compose.animation.core.LinearEasing),
+            ),
+            label = "phase",
+        )
+    } else {
+        androidx.compose.runtime.remember { androidx.compose.runtime.mutableFloatStateOf(0f) }
+    }
     androidx.compose.foundation.Canvas(modifier) {
         val unit = size.minDimension / 64f
-        rotate(-8f) {
+        val sway = level * 3f * kotlin.math.sin(phase)
+        rotate(-8f + sway) {
             drawRoundRect(
                 color = Color(0xFFD8F18C),
                 topLeft = Offset(4f * unit, 4f * unit),
@@ -542,11 +595,17 @@ fun KatsodiMark(modifier: Modifier = Modifier) {
         }
         // M16 28v8 m8-14v20 m8-26v32 m8-22v12 m8-16v20 (round caps, width 3).
         listOf(16f to (28f to 36f), 24f to (22f to 42f), 32f to (16f to 48f), 40f to (26f to 38f), 48f to (22f to 42f))
-            .forEach { (x, ys) ->
+            .forEachIndexed { i, (x, ys) ->
+                val mid = (ys.first + ys.second) / 2f
+                val half = (ys.second - ys.first) / 2f
+                // Each bar on its own beat: between 35 % and 130 % of its drawn length.
+                val wave = kotlin.math.sin(phase * (1f + i * 0.37f) + i * 1.7f)
+                val k = 1f + level * (0.475f * wave - 0.175f)
+                val h = (half * k).coerceIn(2f, 22f)
                 drawLine(
                     color = Color(0xFF11150E),
-                    start = Offset(x * unit, ys.first * unit),
-                    end = Offset(x * unit, ys.second * unit),
+                    start = Offset(x * unit, (mid - h) * unit),
+                    end = Offset(x * unit, (mid + h) * unit),
                     strokeWidth = 3f * unit,
                     cap = StrokeCap.Round,
                 )
@@ -673,3 +732,26 @@ object ShellChrome {
 
 /** How far a page runs under the floating bars' fade. */
 private val FLOAT_OVERLAP = 24.dp
+
+/**
+ * A navigation icon: outlined at rest, filled when chosen, with a small hop
+ * as it becomes the current page (still with reduced motion).
+ */
+@Composable
+private fun NavIcon(name: String, selected: Boolean) {
+    val still = K.motion.still
+    val hop = remember { androidx.compose.animation.core.Animatable(1f) }
+    LaunchedEffect(selected) {
+        if (selected && !still) {
+            hop.snapTo(0.8f)
+            hop.animateTo(1f, androidx.compose.animation.core.spring(dampingRatio = 0.4f, stiffness = 500f))
+        }
+    }
+    androidx.compose.animation.Crossfade(selected, animationSpec = androidx.compose.animation.core.tween(if (still) 0 else 180), label = "nav") { on ->
+        Icon(
+            KIcons.get(name, if (on) KIcons.Weight.Fill else KIcons.Weight.Regular),
+            contentDescription = null,
+            modifier = Modifier.graphicsLayer { scaleX = hop.value; scaleY = hop.value },
+        )
+    }
+}

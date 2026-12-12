@@ -86,6 +86,9 @@ data class RoomSnapshot(
     /** Owner or moderator: the server still decides every action. */
     val canModerate: Boolean get() = roleOf(userId) == Role.Owner || roleOf(userId) == Role.Moderator
 
+    /** Adds to the queue: hosts always; members unless a music room keeps it to the hosts (migration 3500). */
+    val canAddQueue: Boolean get() = canModerate || room.format != RoomFormat.Music || room.membersQueue
+
     companion object {
         val STICKERS = listOf("cozy", "cry", "gg", "hey", "hype", "laugh", "love", "wow")
 
